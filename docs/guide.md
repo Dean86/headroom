@@ -1,6 +1,6 @@
 # Headroom user guide
 
-[Clean up](#clean-up) · [What grew](#what-grew) · [Explore](#explore) · [Projects](#projects) · [Linux](#linux) · [System](#system) · [Notifications](#keep-an-eye-on-my-disk) · [AI](#ai-suggestions-and-explanations) · [Privacy](#privacy) · [Questions](#questions) · [Limits](#limits)
+[Clean up](#clean-up) · [What grew](#what-grew) · [Explore](#explore) · [Projects](#projects) · [Linux (WSL)](#linux-wsl) · [System](#system) · [Notifications](#keep-an-eye-on-my-disk) · [AI](#ai-suggestions-and-explanations) · [Privacy](#privacy) · [Questions](#questions) · [Limits](#limits)
 
 ## Clean up
 
@@ -39,9 +39,9 @@ Personal files can be opened in File Explorer, but not deleted from Headroom.
 
 Lists folders that build tools can make again: `node_modules`, `.next`, `target` from Rust and Maven, and Python environments. Each shows when the project last changed, so you can clear the ones you no longer work on. Reinstall or rebuild to get them back.
 
-## Linux
+## Linux (WSL)
 
-This page is for Linux installed through WSL 2, and for Docker Desktop's disk.
+Windows can run Linux inside it through WSL, the Windows Subsystem for Linux. Its files take space on your Windows drive, which is why Headroom looks there too. The page covers WSL 2 and Docker Desktop's disk, and is hidden if you have neither.
 
 WSL keeps all Linux files in one big disk file. It grows when Linux needs space, but doesn't shrink when you delete things. Getting the space back takes two steps:
 
