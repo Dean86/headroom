@@ -489,6 +489,24 @@ func (a *App) call(method, arg string) (any, error) {
 	return nil, errors.New("unknown request")
 }
 
+// fit returns a length that, centred on a screen, stays between lo and hi:
+// the part of the screen the taskbar leaves free. A window that is too tall
+// would otherwise start above the screen, on a monitor placed there.
+func fit(want, screen, lo, hi int) uint {
+	if room := screen - 2*max(lo, screen-hi); hi > lo && room > 0 {
+		want = min(want, room)
+	}
+	return uint(want)
+}
+
+func windowSize(scale float64) (uint, uint) {
+	var free struct{ left, top, right, bottom int32 }
+	user32.NewProc("SystemParametersInfoW").Call(0x30, 0, uintptr(unsafe.Pointer(&free)), 0) // SPI_GETWORKAREA, main screen
+	sw, _, _ := pMetric.Call(0)
+	sh, _, _ := pMetric.Call(1)
+	return fit(int(1240*scale), int(sw), int(free.left), int(free.right)), fit(int(830*scale), int(sh), int(free.top), int(free.bottom))
+}
+
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--watch" {
 		watch()
@@ -504,10 +522,11 @@ func main() {
 			scale = float64(d) / 96
 		}
 	}
+	width, height := windowSize(scale)
 	w := webview2.NewWithOptions(webview2.WebViewOptions{
 		DataPath:      filepath.Join(dataDir(), "webview"),
 		AutoFocus:     true,
-		WindowOptions: webview2.WindowOptions{Title: "Headroom", Width: uint(1240 * scale), Height: uint(830 * scale), IconId: 1, Center: true},
+		WindowOptions: webview2.WindowOptions{Title: "Headroom", Width: width, Height: height, IconId: 1, Center: true},
 	})
 	if w == nil {
 		t, _ := windows.UTF16PtrFromString("Headroom needs the Microsoft Edge WebView2 Runtime, which comes with Windows 11. Install it from Microsoft, then open Headroom again.")
