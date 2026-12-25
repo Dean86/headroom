@@ -1,0 +1,7 @@
+# wsl.sh is built into the program and runs in Linux, so it must keep LF
+# even when the repository is checked out on Windows.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.bmp binary
+*.woff2 binary

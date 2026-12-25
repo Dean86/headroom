@@ -1,0 +1,15 @@
+# Keys and local settings
+.env
+.env.*
+*.pem
+*.key
+
+# Built files
+build/
+*.syso
+*.exe
+
+# Early design sketches, not part of the program
+design/
+
+~BROMIUM/

@@ -1,0 +1,435 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; script-src 'unsafe-inline'"><title>Headroom</title><style>
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,{{latin}}) format("woff2");font-weight:100 900;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,{{latin-ext}}) format("woff2");font-weight:100 900;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+:root{color-scheme:light;--case:#f1f0ec;--face:#fbfaf8;--card:#fff;--ink:#1b1a18;--soft:#625f59;--line:#dedbd4;--hover:#e6e4de;--tick:#5d5a54;--faint:#c4c0b8;--go:#ff5a0a;--go2:#d94800;--text-go:#b83c00;--wash:#ff5a0a26;--tile:#e2ded6;--tile2:#d6d1c7;--bad:#b3261e;--shade:0 1px 2px #1b1a1814}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--case:#201f1e;--face:#2a2928;--card:#343231;--ink:#f3f1ed;--soft:#b5b0a8;--line:#45423f;--hover:#373533;--tick:#bcb7af;--faint:#5e5a55;--go:#ff6418;--go2:#d94a05;--text-go:#ff9a66;--wash:#ff641838;--tile:#45423f;--tile2:#524e4a;--bad:#ffa79e;--shade:none}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{display:grid;grid-template-columns:196px minmax(0,1fr);background:var(--case);color:var(--ink);font:14px/1.5 Inter,"Segoe UI Variable Text","Segoe UI",sans-serif;font-optical-sizing:auto;overflow:hidden}
+h1,h2,h3,p,ol{margin:0}h1{font-size:25px;line-height:1.25;font-weight:600;letter-spacing:-.02em}h2{font-size:15px;font-weight:600}b{font-weight:600}
+.soft{color:var(--soft)}small{font-size:12.5px;line-height:1.4;display:block}.num,.huge{font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:500;white-space:nowrap}
+button:hover:not(:disabled){background:var(--hover)}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.link{border:0;background:none;padding:0;text-align:left;white-space:normal;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;font-weight:400;overflow-wrap:anywhere}button.link:hover:not(:disabled){background:none;text-decoration-color:currentColor}
+button.main{background:var(--go2);border-color:transparent;color:#fff;font-weight:600;border-radius:99px;padding:9px 20px}button.main:hover:not(:disabled){background:#c24000}
+select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav{padding:14px 8px;display:flex;flex-direction:column;gap:4px}
+nav button{display:flex;align-items:center;gap:12px;background:none;border:0;padding:10px 12px;position:relative;font-weight:450}nav svg{width:19px;height:19px}
+nav button[aria-current]{background:var(--hover);font-weight:600}nav button[aria-current]::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:2px;background:var(--go)}
+.page{display:flex;flex-direction:column;min-width:0;min-height:0;border-left:1px solid var(--line);border-top:1px solid var(--line);border-top-left-radius:10px;overflow:hidden}
+#top{background:var(--face);border-bottom:1px solid var(--line);padding:26px 40px 18px;flex:none}
+.between{display:flex;justify-content:space-between;align-items:center;gap:16px}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#scale{display:block;width:100%;height:82px;margin-top:16px;overflow:visible}#scale text{fill:var(--soft);stroke:none;font-size:12px;font-variant-numeric:tabular-nums}
+#scale .needle,#scale rect{transition:transform .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1)}
+#view,.panel,pre,dialog ul{scrollbar-width:thin;scrollbar-color:var(--faint) transparent}#view{flex:1;overflow:auto;min-height:0;padding:26px 40px 40px}#view:focus{outline:0}
+.clean{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:44px;align-items:start}
+.dial{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:14px}
+.huge{font-size:58px;line-height:1.05;font-weight:500;letter-spacing:-.045em;white-space:nowrap}
+.knob{width:142px;height:142px;border-radius:50%;margin:26px 0 18px;padding:12px;white-space:normal;border:0;color:#fff;font-size:19px;line-height:1.25;font-weight:600;background:linear-gradient(#f4610f,#d94800);box-shadow:0 0 0 1px #a83800,0 0 0 9px var(--case),0 0 0 10px var(--line),0 12px 20px -4px #1b1a1840,inset 0 1px 1px #ffb58a}
+.knob:hover:not(:disabled){background:linear-gradient(#ea5a0a,#cb4300)}.knob:active:not(:disabled){transform:translateY(2px);box-shadow:0 0 0 1px #a83800,0 0 0 9px var(--case),0 0 0 10px var(--line),inset 0 3px 8px #7a2800}
+.knob:disabled{opacity:1;background:var(--tile);color:var(--soft);box-shadow:0 0 0 1px var(--line),0 0 0 9px var(--case),0 0 0 10px var(--line)}
+.group{margin-bottom:26px}.gh{display:flex;justify-content:space-between;gap:12px;margin:0 2px 9px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shade);margin-bottom:7px}
+.line{display:grid;grid-template-columns:22px minmax(0,1fr) auto 40px;gap:14px;align-items:center;padding:10px 14px;cursor:pointer;min-height:58px}.line:hover{background:var(--hover);border-radius:7px}
+.line svg{width:21px;height:21px}.line .nm{border:0;background:none!important;padding:0;font-weight:500;font-size:14.5px;text-align:left;white-space:normal}.line small{color:var(--soft)}
+.more{padding:4px 16px 16px 50px;display:grid;gap:12px;overflow-wrap:anywhere}.more ol{padding-left:20px;display:grid;gap:8px}
+.warn{color:var(--text-go)!important}.bad{color:var(--bad)}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:14px;align-items:center}
+input[type=checkbox]{appearance:none;width:40px;height:22px;margin:0;border-radius:99px;border:1.5px solid var(--soft);position:relative;cursor:pointer;flex:none;transition:background .15s}
+input[type=checkbox]::before{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--soft);left:4px;top:3.5px;transition:transform .15s}
+input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background:var(--go2);border-color:var(--go2)}input[type=checkbox]:checked::before{background:#fff;transform:translateX(17px)}input[type=checkbox]:indeterminate::before{background:#fff;transform:translateX(8px)}input[type=checkbox]:disabled{opacity:.4;cursor:default}
+.start{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.start h1{font-size:32px;font-weight:500}.start p{max-width:52ch;margin-top:8px}
+.live{padding-top:26px;display:grid;gap:34px;max-width:720px}.steps{display:flex}.step{flex:1;position:relative;padding-top:22px;color:var(--soft)}.step::before{content:"";position:absolute;top:0;left:0;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--soft);background:var(--case);z-index:1}.step:not(:last-child)::after{content:"";position:absolute;top:6px;left:18px;right:6px;height:1px;background:var(--faint)}
+.step.now,.step.past{color:var(--ink)}.step.now{font-weight:600}.step.now::before{background:var(--go);border-color:var(--go)}.step.past::before{background:var(--ink);border-color:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--line);padding-top:18px}
+.explore{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;height:calc(100vh - 128px);min-height:420px}.map{position:relative;min-width:0}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px 9px;margin-bottom:14px;font-size:15px}
+.tile{position:absolute;padding:0;border:0;border-radius:7px;background:var(--tile);overflow:hidden;text-align:left;font-weight:500;display:block}.tile:hover:not(:disabled){background:var(--tile2)}.tile:active:not(:disabled){transform:none}.tile:disabled{opacity:1}
+.tile[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ink)}.tile span{position:absolute;left:11px;right:8px;top:9px;overflow:hidden;text-overflow:ellipsis;line-height:1.35}.tile span i{font-style:normal;font-weight:400;display:block}
+.fill{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column}.fill i,.key{background:#ff8a4d}.fill i.maybe,.key.maybe{background:repeating-linear-gradient(135deg,#ffb287 0 2px,#ffd3b8 2px 9px)}
+@media(prefers-color-scheme:dark){.fill i,.key{background:#b5430c}.fill i.maybe,.key.maybe{background:repeating-linear-gradient(135deg,#86431f 0 2px,#63361f 2px 9px)}}
+.key{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:7px}.keys{display:flex;gap:20px;margin-top:10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shade);padding:18px;display:flex;flex-direction:column;gap:15px;overflow:auto;overflow-wrap:anywhere}.panel .size{font-size:25px;font-weight:500;letter-spacing:-.02em}.panel .what{font-size:17px;line-height:1.42}.panel .end{margin-top:auto;display:grid;gap:8px}
+pre{margin:8px 0 0;padding:10px;background:var(--case);border-radius:6px;font:12px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.wait{display:flex;gap:10px;align-items:center}.wait::before{content:"";width:3px;height:20px;border-radius:2px;background:var(--go);animation:sway 1.1s ease-in-out infinite alternate}@keyframes sway{from{transform:translateX(0)}to{transform:translateX(16px)}}.wait span{padding-left:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shade);margin-top:20px;padding:4px 18px}.card>*+*{border-top:1px solid var(--line)}.card>h2{padding:14px 0 11px}.set{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:12px 0;min-height:56px;flex-wrap:wrap}
+.wide{max-width:900px;margin:auto}.wide>p{margin-top:4px}
+.card details{padding:0}.card details>div{padding:0 0 16px;display:grid;gap:10px;max-width:76ch}summary{cursor:pointer}.card summary{display:flex;justify-content:space-between;gap:16px;padding:14px 0;font-weight:500;list-style:none}.card summary::after{content:"";width:7px;height:7px;border:solid var(--soft);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:5px 4px 0 0;flex:none}.card details[open] summary::after{transform:rotate(225deg);margin-top:9px}.card summary span{margin-left:auto;color:var(--soft);font-weight:400}
+.card ol details>div{padding:0}.key-in{background:var(--card);border:1px solid var(--soft);border-radius:8px;padding:7px 11px;width:250px}
+.seg{display:flex;background:var(--case);border-radius:9px;padding:3px}.seg button{border:0;background:none;padding:6px 14px}.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 0 0 1px var(--line);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:14px 0}
+.proj{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(60px,26%) 66px 40px;gap:14px;align-items:center;padding:11px 0}.proj svg{width:20px}.meter{height:4px;border-radius:2px;background:var(--line)}.meter i{display:block;height:100%;border-radius:2px;background:var(--soft)}.proj .num{text-align:right}
+#foot{flex:none;background:var(--face);border-top:1px solid var(--line);padding:12px 40px}
+.cmd{display:flex;gap:8px;align-items:start;margin-top:6px}.cmd code{flex:1;background:var(--case);border-radius:6px;padding:8px 10px;white-space:pre-wrap;font:12.5px/1.5 Consolas,monospace}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--face);color:var(--ink);padding:24px;width:min(500px,90vw);box-shadow:0 24px 60px #0005}dialog::backdrop{background:#1b1a1866}dialog h2{font-size:21px;letter-spacing:-.02em}dialog p{margin-top:10px}dialog ul{max-height:240px;overflow:auto;padding-left:20px;margin:12px 0 0;overflow-wrap:anywhere}
+.line.bar{grid-template-columns:22px minmax(0,1fr) minmax(50px,24%) 84px}.bar .num{text-align:right}.bar .meter i{background:var(--go)}.bar.less .meter i{background:var(--soft)}
+.goal{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}.goal input{width:66px;background:var(--card);border:1px solid var(--soft);border-radius:8px;padding:6px 8px;text-align:right}
+.plan{margin:0 0 26px;padding:16px 18px}.plan>*+*{border:0}.plan>h2{padding:0}.bar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar>div{min-width:0}.plan .opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:9px 0}.plan .opt svg{width:20px}.plan p{margin:4px 0 8px}
+@media(max-width:860px){body{grid-template-columns:56px minmax(0,1fr)}nav span{position:absolute;opacity:0}.clean,.explore{grid-template-columns:1fr;height:auto}.map{height:420px}.dial{position:static}#top,#view,#foot{padding-left:22px;padding-right:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.tip{display:grid;grid-template-columns:minmax(0,1fr) auto 78px;gap:14px;align-items:center;padding:12px 0}.tip p{margin-top:2px}.tag{font-size:12.5px;color:var(--soft)}.tag.clear{color:var(--text-go);font-weight:600}
+.alert{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-left:3px solid var(--go);padding:14px 18px;margin:0 0 24px}.alert>*+*{border:0}.alert p{margin-top:2px}
+</style></head><body>
+<nav id="nav" aria-label="Pages"></nav>
+<div class="page"><header id="top"><div class="between"><div><h1 id="headline">Headroom</h1><p class="soft" id="sub"></p></div><div class="acts"><select id="drive" aria-label="Drive"></select><button id="rescan" hidden>Scan again</button></div></div><svg id="scale" role="img"></svg></header>
+<main id="view" tabindex="-1"></main><footer id="foot" hidden><div class="between"><div><b id="fsize" class="num"></b> <span class="soft num" id="fmore"></span></div><button class="main" id="fgo"></button></div></footer></div>
+<dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(n==='class')e.className=v;else if(n==='checked'||n==='disabled'||n==='indeterminate')e[n]=!!v;else e.setAttribute(n,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false));return e};
+const size=b=>{const g=b/2**30;return g>=100?g.toFixed(0)+' GB':g>=1?g.toFixed(1)+' GB':b>=2**20?(b/2**20).toFixed(0)+' MB':Math.ceil(b/1024)+' KB'};
+const count=n=>n.toLocaleString('en'),sum=a=>a.reduce((n,x)=>n+x.size,0),base=p=>p.split('\\').filter(Boolean).pop();
+const days=t=>Math.floor((Date.now()/1000-t)/86400);
+const ago=t=>{if(!t)return'at an unknown time';const d=days(t);return d<1?'today':d===1?'yesterday':d<60?d+' days ago':d<730?Math.round(d/30.4)+' months ago':Math.round(d/365)+' years ago'};
+const api=(m,a='')=>window.native(m,a);
+
+const ICON={gauge:'M5 19a9.5 9.5 0 1 1 14 0M12 13l4-5',compass:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M15.5 8.5l-2 5-5 2 2-5z',folder:'M3 6h6l2 2h10v11H3z',laptop:'M5 5h14v10H5zM2 19h20',clock:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',stack:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',box:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',film:'M4 5h16v14H4zM8 5v14M16 5v14M4 12h16',alert:'M12 4l9 16H3zM12 10v4M12 17v.1',chat:'M4 5h16v11H9l-5 4z',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',disk:'M4 5h16v14H4zM4 14h16M16 16.5h1',phone:'M7 3h10v18H7zM11 18h2',moon:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z',win:'M4 5h16v14H4zM4 9h16',trend:'M4 20h16M5 15l5-5 3 3 6-7M14.5 6H19v4.5',eye:'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5'};
+const LOOK={temp:['clock','Unchanged for three days'],crash:['alert','Saved when programs crashed'],chrome:['globe','History, passwords and logins stay'],edge:['globe','History, passwords and logins stay'],vscode:['code','Your settings and extensions stay'],cursor:['code','Your settings and chats stay'],discord:['chat','Saved images and media'],yarn:['box','JavaScript packages'],npm:['box','JavaScript packages'],pip:['box','Python packages'],uv:['box','Python packages'],gobuild:['box','Compiled Go packages'],gomod:['box','Downloaded Go modules'],gradle:['box','Android and Java build files'],cypress:['box','Browser test versions'],chromeai:['globe','Used by Chrome’s writing features'],capcut:['film','The newest version stays'],bin:['bin','Files you deleted earlier'],
+wsl:['disk','Clear and shrink it on the Linux page'],docker:['disk','Clean it from Docker Desktop, then shrink it on the Linux page'],avd:['phone','Delete unused ones in Android Studio'],hiber:['moon','Change it on the System page'],page:['win','Windows manages this itself'],winsxs:['win','Microsoft’s own cleanup can shrink it'],installer:['win','Needed to update and uninstall programs']};
+const icon=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',ICON[n]);s.append(p);return s};
+const EXE={'chrome.exe':'Chrome','msedge.exe':'Edge','code.exe':'VS Code','cursor.exe':'Cursor','discord.exe':'Discord','capcut.exe':'CapCut','java.exe':'Java programs','studio64.exe':'Android Studio','idea64.exe':'IntelliJ IDEA'};
+const closeFirst=i=>`Close ${i.blockers.map(b=>EXE[b.toLowerCase()]||b).join(' and ')} and scan again`;
+
+
+const off=i=>!!(i.blockers?.length||i.note&&!i.size);
+const all=()=>res?[...res.items,...res.projects]:[],picked=()=>all().filter(x=>picks.has(x.id)),pickedSize=()=>sum(picked());
+const oldProjects=()=>res.projects.filter(x=>days(x.lastWork)>=60);
+const busy=()=>['scanning','measuring','cleaning'].includes(st.phase);
+function defaults(){picks=new Set(res.items.filter(i=>i.tier==='safe'&&!off(i)).map(i=>i.id))}
+
+async function reveal(p){try{await api('reveal',p)}catch(e){say(e)}}
+function say(e){notice=String(e.message||e);draw()}
+
+// Squarified treemap: keeps blocks close to square so their areas compare well.
+function squarify(xs,x,y,w,H){
+  const out=[],tot=sum(xs);if(!tot)return out;let q=xs.map(i=>({i,a:i.size*w*H/tot}));
+  const worst=(r,s)=>{const t=r.reduce((n,k)=>n+k.a,0);return Math.max(...r.map(k=>Math.max(s*s*k.a/(t*t),t*t/(s*s*k.a))))};
+  while(q.length){const s=Math.min(w,H);let r=[q[0]],n=1;while(n<q.length&&worst([...r,q[n]],s)<=worst(r,s))r.push(q[n++]);
+    const t=r.reduce((m,k)=>m+k.a,0),d=t/s;let o=0;for(const k of r){const l=k.a/d;out.push(w>=H?[k.i,x,y+o,d,l]:[k.i,x+o,y,l,d]);o+=l}
+    if(w>=H){x+=d;w-=d}else{y+=d;H-=d}q=q.slice(n)}
+  return out;
+}
+
+const cmd=c=>h('div',{class:'cmd'},h('code',{},c),h('button',{onclick:async e=>{const b=e.target;try{await navigator.clipboard.writeText(c)}catch{const t=h('textarea');t.value=c;document.body.append(t);t.select();document.execCommand('copy');t.remove()}b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}},'Copy'));
+const open=(l,t)=>h('button',{class:'link',onclick:()=>api('open',l)},t);
+const admin=(id,t)=>h('button',{onclick:()=>confirmAdmin(id,t)},t);
+const FIX={
+ wsl:f=>['Linux (WSL) virtual disk','It holds your Linux files and grows as needed, but doesn’t shrink when you delete things inside it.',h('div',{class:'acts'},h('button',{onclick:()=>go('linux')},'Open the Linux page'))],
+ docker:f=>['Docker virtual disk','Images, containers and volumes. Remove what you don’t need from Docker Desktop. Volumes can hold databases, so check them first.',
+  h('details',{},h('summary',{},'How to shrink it'),h('p',{},'Start Docker Desktop, then remove unused images and build cache. This leaves volumes alone.'),cmd('docker system df'),cmd('docker system prune -a'),h('p',{},'Then shrink its disk file on the Linux page.'))],
+ avd:f=>['Android emulators','Virtual phones with their apps and data. Delete the ones you don’t use from Device Manager in Android Studio.'],
+ hiber:f=>['Hibernation file','Windows saves memory here to hibernate and to start faster. The System page can make it smaller.',h('div',{class:'acts'},h('button',{onclick:()=>go('system')},'See hibernation options'))],
+ page:f=>['Page file','Windows uses this when memory runs short and sizes it by itself. Leave it alone. A restart often shrinks it.'],
+ winsxs:f=>['Windows component store','Its size looks bigger than it is, because many files are shared with Windows itself. Never delete it by hand. The System page can run Microsoft’s own cleanup.'],
+ installer:f=>['Windows Installer cache','Needed to update and uninstall programs. Microsoft says it should not be deleted. It shrinks when you uninstall programs.',h('div',{class:'acts'},h('button',{onclick:()=>api('open','apps')},'Open installed apps'))]};
+
+function vWhy(){
+  const e=(t,b,...l)=>fold(t,'',h('p',{},b),l);
+  return[e('Free space matters, but it isn’t a speed switch','A 2024 study of file system aging found that a fuller disk speeds up fragmentation. On SSDs, the extra read slowdown from fullness was modest, typically under 20%. It tested Linux and research file systems, not Windows’ NTFS, so treat it as a guide. The surest gain from clearing a nearly full drive is that updates and programs stop failing.',open('aging','Conway et al., File System Aging')),
+   e('SSDs do internal cleaning too','SSDs move data around to make room for new writes, which adds wear and can slow them as they age. Researchers are still working on designs that handle this better. Free space with trim turned on gives the drive more room to work.',open('cvss','Jiao et al., FAST 2024')),
+   e('Let Windows clean Windows','Microsoft provides a tool for the component store, and says the Installer cache should not be deleted. Headroom runs the first and never touches the second.',open('winsxs','Component store'),open('installer','Installer cache')),
+   e('Compact Linux disks with care','Deleting files inside WSL doesn’t shrink its virtual disk. Compacting does. Headroom uses the same Windows operation as diskpart, and Windows refuses it while Linux is running. There are still reports of damaged disks, so back up anything that matters first. Headroom doesn’t use WSL’s “sparse” setting, which Microsoft put behind an “allow unsafe” switch.',open('wsl','Microsoft on WSL disk space'),open('wslissue','User reports')),
+   e('What Headroom leaves out on purpose','No registry cleaner: Microsoft has warned that they can cause problems serious enough to need a reinstall. No memory booster: Windows already manages memory. No SSD defragmenting, and no switching off Windows services.',open('registry','Microsoft’s warning, as reported by Softpedia'))];
+}
+
+
+function ask(kids,yes,fn){const d=$('#dlg');d.replaceChildren(...kids,h('div',{class:'acts',style:'margin-top:20px'},h('button',{class:'main',onclick:()=>{d.close();fn()}},yes),h('button',{autofocus:'',onclick:()=>d.close()},'Cancel')));d.showModal()}
+
+
+const ADMIN={hiberReduced:'Hibernate disappears from the power menu. Fast startup keeps working.',hiberOff:'Hibernate and fast startup stop working. If the battery runs out during sleep, unsaved work is lost.',hiberFull:'The hibernation file returns and takes up space again.',dism:'This can take many minutes. Leave the window open until it says the operation completed.'};
+function confirmAdmin(id,t){ask([h('h2',{},t+'?'),h('p',{},ADMIN[id]),h('p',{class:'soft'},'Windows will ask for permission.')],t,async()=>{try{await api('admin',id)}catch(e){say(e)}})}
+
+
+let st={phase:'idle'},res=null,ai={},tab='clean',picks=new Set(),shown=-1,where='',notice='',openRow='',done=false,sel=null,grow=null,since='',goal=0,lin=null,linAt=-1;const lx=new Set(),bag=i=>i.startsWith('lx-')?lx:picks;
+const NAV={clean:['Clean up','gauge'],grew:['What grew','trend'],explore:['Explore','compass'],projects:['Projects','folder'],linux:['Linux','disk'],system:['System','laptop']},GB=2**30;
+const fold=(t,v,...b)=>h('details',{},h('summary',{},t,v?h('span',{class:'num'},v):null),h('div',{},b));
+
+// The scale: ticks for the whole disk, a needle at what is used, a wash for
+// what the current selection would free.
+const sv=(t,a={},...k)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const[n,v]of Object.entries(a))e.setAttribute(n,v);e.append(...k);return e};
+let built='';
+function drawScale(){
+  const s=$('#scale'),W=s.clientWidth;if(!W||!st.total)return;
+  const T=st.total/GB,X=g=>Math.max(0,Math.min(W,g/T*W)),used=(st.total-st.free)/GB,k=W+'/'+T;
+  if(built!==k){built=k;
+    const big=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000].find(b=>T/b<=6)||20000,n=big/40*W/T>=4.5?40:big/20*W/T>=4.5?20:10;let d='';const labels=[];
+    for(let i=0;i*big/n<=T;i++){const x=(i*big/n/T*(W-1)+.5).toFixed(1),a=i%n===0?0:i%(n/2)===0?6:i%(n/10)===0?10:14;d+=`M${x} ${8+a}V${48-a}`;if(i%n===0&&W-x>74)labels.push(sv('text',{x:x,y:70,'text-anchor':i?'middle':'start'},String(i*big/n)))}
+    d+=`M${W-.5} 8V48`;labels.push(sv('text',{x:W,y:70,'text-anchor':'end'},size(st.total)));
+    s.replaceChildren(sv('defs',{},sv('clipPath',{id:'cp'},sv('rect',{id:'cut',x:0,y:0,height:60,width:0}))),sv('path',{d,style:'stroke:var(--faint);stroke-width:1.2'}),sv('g',{'clip-path':'url(#cp)'},sv('path',{d,style:'stroke:var(--tick);stroke-width:1.2'})),sv('rect',{id:'wash',x:0,y:8,height:40,width:0,style:'fill:var(--wash);stroke:none'}),
+      sv('g',{id:'was',class:'needle'},sv('path',{d:'M0 4V52',style:'stroke:var(--soft);stroke-dasharray:3 4'}),sv('text',{x:0,y:-3,'text-anchor':'middle'},'before')),sv('g',{id:'aim',class:'needle'},sv('path',{d:'M-5 -1H5L0 6zM0 6V52',style:'stroke:var(--ink);stroke-width:1.5;fill:var(--ink)'}),sv('text',{x:0,y:-6,'text-anchor':'middle',style:'fill:var(--ink)'})),sv('path',{id:'hand',class:'needle',d:'M0 3V53',style:'stroke:var(--go);stroke-width:4'}),...labels)}
+  const scanning=st.phase==='scanning',at=scanning?Math.min(used,(st.bytes||0)/GB):used,past=tab==='grew'&&grow&&!grow.first&&!busy()?grow:null,pick=res&&!busy()&&!done&&tab==='clean'?pickedSize()/GB:0,freed=done&&tab==='clean'&&res?.last?res.last.freed/GB:0,lo=past?X(Math.min(past.then,past.used)/GB):X(used-pick),hi=past?X(Math.max(past.then,past.used)/GB):X(freed?used+freed:used),from=past?X(past.then/GB):hi;
+  $('#hand').style.transform=`translateX(${X(at)}px)`;$('#cut').style.width=X(at)+'px';$('#wash').style.transform=`translateX(${lo}px)`;$('#wash').style.width=(pick||freed||past?Math.max(0,hi-lo):0)+'px';
+  $('#was').style.display=freed>T/400||past&&Math.abs(past.gain)/GB>T/400?'':'none';$('#was').style.transform=`translateX(${from}px)`;$('#was text').textContent=past?day(past.since):'before';
+  const aim=goal&&res&&!done&&!busy()&&tab==='clean';$('#aim').style.display=aim?'':'none';if(aim){$('#aim').style.transform=`translateX(${X(T-goal)}px)`;$('#aim text').textContent=goal+' GB free';$('#aim text').setAttribute('text-anchor',X(T-goal)>W-40?'end':'middle')}
+  s.setAttribute('aria-label',scanning?`${size(st.bytes||0)} read`:`${size(st.total-st.free)} of ${size(st.total)} used`+(past?`, ${size(past.then)} on ${day(past.since)}`:'')+(aim?`, goal ${goal} GB free`:'')+(pick?`, ${size(pickedSize())} selected to clear`:''));
+}
+new ResizeObserver(()=>drawScale()).observe($('#scale'));
+
+function refresh(){
+  if(!st.total)return;
+  const s=res?pickedSize():0,c=st.phase==='cleaning',d=st.drive.replace('\\','');
+  const g=tab==='grew'&&!busy()&&res?grow:null;$('#top').hidden=tab!=='clean'&&!g;$('#headline').textContent=st.phase==='scanning'?'Reading your disk':st.phase==='measuring'?'Sorting what can go':`${size(st.free)} free of ${size(st.total)}`;
+  $('#sub').textContent=st.phase==='scanning'?`${size(st.bytes||0)} of ${size(st.total-st.free)} read on ${d}`:res&&s&&!busy()&&!done?`${size(st.free+s)} free after clearing what is selected`:`Drive ${d}`;
+  if(g){const[a,b]=story(g);$('#headline').textContent=a;$('#sub').textContent=b}
+  $('#rescan').hidden=!res||busy();$('#drive').disabled=busy();drawScale();
+  const safe=res&&s&&picked().every(x=>x.tier==='safe'),b=$('#go');
+  if(b){$('#sel').textContent=s?size(s):'0 GB';$('#lead').textContent=safe?'can be freed safely':s?'selected to clear':'Switch on what you want to clear';b.disabled=!s;b.textContent=s?'Free '+size(s).replace(' ','\u00a0'):'Nothing selected';const p=picked().filter(x=>x.project).length;$('#inc').textContent=p?`Includes ${p} project folder${p>1?'s':''}`:'You confirm before anything is deleted.'}
+  if($('#reach')){const f=st.free+s,ok=f>=goal*GB;$('#reach').textContent=ok?`With what is switched on, you get to ${size(f)} free.`:`With what is switched on, you get to ${size(f)} free. That is ${size(goal*GB-f)} short.`;$('#reach').className=ok?'soft':'warn'}
+  const pj=res?picked().filter(x=>x.project):[],ps=sum(pj);$('#foot').hidden=!(tab==='projects'&&ps&&!busy());$('#fsize').textContent=`${size(ps)} in ${pj.length} project folder${pj.length===1?'':'s'}`;$('#fmore').textContent=s-ps>2**20?`and ${size(s-ps)} from Clean up`:'';$('#fgo').textContent='Free '+size(s);
+  if(busy()&&tab==='clean')live();
+  if(tab==='linux')linuxDial();
+}
+function live(){
+  if(!$('#live'))return;
+  if(st.phase==='cleaning'){$('#big').textContent=size(st.done);$('#biglab').textContent=`of ${size(st.goal)} removed`;$('#now').textContent=st.working?'Clearing '+st.working:'Measuring the result';return}
+  const m=st.phase==='measuring';$('#big').textContent=count(st.files||0);$('#stop').disabled=m;$('#s1').className='step '+(m?'past':'now');$('#s2').className='step'+(m?' now':'');
+  $('#f1').textContent=st.largest?.size?`${base(st.largest.path)}, ${size(st.largest.size)}`:'None over 100 MB yet';$('#f2').textContent=count(st.projects||0);
+}
+function vBusy(){
+  const c=st.phase==='cleaning';
+  return h('div',{class:'live',id:'live'},h('div',{},h('div',{class:'huge',id:'big'}),h('p',{class:'soft',id:'biglab'},'files checked')),
+   c?h('p',{class:'wait',id:'work'},h('span',{id:'now'})):h('div',{class:'steps'},h('div',{class:'step',id:'s1'},'Reading'),h('div',{class:'step',id:'s2'},'Sorting'),h('div',{class:'step'},'Ready')),
+   !c&&h('div',{class:'acts'},h('button',{id:'stop',onclick:()=>api('stop')},'Stop'),h('span',{class:'soft'},'Nothing is deleted while scanning.')),
+   !c&&h('div',{class:'facts'},h('div',{},h('p',{class:'soft'},'Largest file so far'),h('b',{id:'f1',style:'overflow-wrap:anywhere'})),h('div',{},h('p',{class:'soft'},'Code project folders found'),h('b',{class:'num',id:'f2'}))));
+}
+function vStart(){return h('div',{class:'start'},h('h1',{},'See what is filling your disk'),h('p',{class:'soft'},'Headroom only looks. Nothing is deleted until you say so.'),h('button',{class:'knob',onclick:scan},'Scan'))}
+function vDone(){
+  const l=res.last,sk=l.outcomes.reduce((n,o)=>n+o.skipped,0),bad=l.outcomes.filter(o=>o.error),op=t=>res.items.filter(i=>i.tier===t&&!off(i));
+  const next=[['Still safe to clear','clock',op('safe'),'clean'],['Download caches','box',op('rebuild'),'clean'],['Projects untouched for 60 days','folder',oldProjects(),'projects'],['Things only you can decide','film',op('choice'),'clean']].filter(x=>sum(x[2])>50*2**20);
+  return h('div',{class:'clean'},h('div',{class:'dial'},h('div',{class:'huge'},size(l.freed)),h('p',{},'freed, measured on your disk'),
+    l.removed>l.freed*1.1?h('p',{class:'soft',style:'margin-top:10px'},`${size(l.removed)} of files were removed. Shared files and other programs can make the gain differ.`):null,sk?h('p',{class:'soft',style:'margin-top:10px'},`${count(sk)} files were in use and stayed where they are.`):null,h('button',{style:'margin-top:22px;border-radius:99px;padding:9px 26px',onclick:()=>{done=false;draw()}},'Done')),
+   h('div',{},bad.map(o=>h('p',{class:'bad',style:'margin-bottom:12px'},`${o.name}: ${o.error}`)),next.length?h('div',{class:'gh'},h('h2',{},'Need more space?')):null,next.map(([n,i,x,to])=>h('div',{class:'row'},h('div',{class:'line',style:'cursor:default;grid-template-columns:22px minmax(0,1fr) auto'},icon(i),h('div',{},h('b',{},n),h('small',{class:'num'},size(sum(x)))),h('button',{onclick:async()=>{done=false;openRow=x.slice().sort((a,b)=>b.size-a.size)[0].id;await go(to);$('.row.open')?.scrollIntoView({block:'center'})}},'Review'))))));
+}
+function toggle(ids,on){ids.forEach(i=>on?bag(i).add(i):bag(i).delete(i));document.querySelectorAll('[data-ids]').forEach(b=>{const k=b.dataset.ids.split(','),n=k.filter(i=>bag(i).has(i)).length;b.checked=n===k.length;b.indeterminate=n>0&&n<k.length});refresh()}
+function box(ids,label,dis){const n=ids.filter(i=>bag(i).has(i)).length;return h('input',{type:'checkbox',role:ids.length>1?null:'switch','data-ids':ids.join(','),'aria-label':label,checked:n===ids.length,indeterminate:n>0&&n<ids.length,disabled:dis,onclick:e=>e.stopPropagation(),onchange:e=>toggle(ids,e.target.checked)})}
+const fact=(t,...x)=>h('div',{},h('b',{},t),x.map(y=>typeof y==='string'?h('p',{class:'soft'},y):y)),paths=p=>p.map(x=>h('div',{},h('button',{class:'link soft',onclick:()=>reveal(x)},x)));
+function row({id,name,sub,ic,ids,dis,size:s,warn,more,val,meter,less}){
+  const r=h('div',{class:'row'}),nm=h('button',{class:'nm'},name),set=o=>{r.classList.toggle('open',o);nm.setAttribute('aria-expanded',o);r.children[1]?.remove();if(o)r.append(h('div',{class:'more'},more()))};
+  r.append(h('div',{class:'line'+(val?' bar':'')+(less?' less':''),onclick:()=>{const o=!r.classList.contains('open');openRow=o?id:'';document.querySelectorAll('.row.open').forEach(e=>e!==r&&e.shut?.());set(o)}},icon(ic),h('div',{},nm,h('small',{class:warn?'warn':''},sub)),...(val?[h('div',{class:'meter'},h('i',{style:`width:${meter}%`})),h('span',{class:'num'},val)]:[h('span',{class:'num'},size(s)),ids?box(ids,name,dis):h('span')])));
+  r.shut=()=>set(false);set(openRow===id);return r;
+}
+const FATE={safe:'Comes back by itself',rebuild:'Downloads again when needed',choice:'Gone for good'};
+const VERDICT={clear:'Good to clear',check:'Check first',keep:'Better to keep'};
+// Claude's suggestions. It only advises: switches move when the person moves them.
+function advice(scope,can,id){
+  const j=ai.job?.kind==='advice'&&ai.job.path===scope?ai.job:null,a=ai.advice?.[scope]?.advice,card=(...k)=>h('section',{class:'card plan'},h('h2',{},'Suggestions from Claude'),k);
+  const ask=async()=>{try{await api('aiAdvice',scope);ai=await api('ai');draw()}catch(e){say(e)}};
+  if(!ai.on)return card(h('p',{class:'soft'},ai.hasKey?'Turn on Claude to get advice on what to clear here.':'Claude can look at what was found and say what is worth clearing, using your own key.'),h('div',{class:'acts',style:'margin-top:10px'},h('button',{onclick:()=>go('system')},'Set up on the System page')));
+  if(j?.state==='working')return card(h('p',{class:'wait',role:'status',style:'margin-top:12px'},h('span',{},'Claude is going through the list')));
+  const pre=h('pre',{},'…'),seen=h('details',{style:'margin-top:10px'},h('summary',{class:'soft'},'See exactly what is sent'),pre);seen.ontoggle=async()=>{if(seen.open)try{pre.textContent=await api('aiAdvicePreview',scope)}catch(e){pre.textContent=String(e.message||e)}};
+  const err=j?.error?h('p',{class:'bad',role:'alert'},j.error+'.'):null;
+  if(!a)return card(err,h('p',{class:'soft'},'Claude looks at the list below and says what is worth clearing, what to check first and what to keep. Only names, sizes and dates are sent.'),h('div',{class:'acts',style:'margin-top:10px'},h('button',{onclick:ask},err?'Try again':'Suggest what to clear')),seen);
+  const steps=a.steps.filter(s=>!s.id||can.has(s.id)),good=steps.filter(s=>s.verdict==='clear'&&s.id);
+  return card(err,h('p',{},a.summary),steps.map(s=>h('div',{class:'tip'},h('div',{style:'min-width:0;overflow-wrap:anywhere'},h('b',{},s.name),h('p',{class:'soft'},h('span',{class:'tag '+s.verdict},VERDICT[s.verdict]+'. '),s.why)),h('span',{class:'num'},size(s.size)),
+      s.id?h('span',{style:'justify-self:end'},box([id(s.id)],s.name,s.verdict==='keep')):h('button',{class:'link soft',style:'justify-self:end',onclick:()=>scope==='linux'?linReveal(s.path):reveal(s.path)},'Show'))),
+    h('div',{class:'acts',style:'margin-top:10px'},good.length?h('button',{onclick:()=>toggle(good.map(s=>id(s.id)),true)},`Switch on the ${good.length} good to clear`):null,h('button',{class:'link soft',onclick:ask},'Ask again')),h('small',{class:'soft',style:'margin-top:10px'},'AI advice, based on names and sizes. Nothing is switched on or deleted until you do it.'));
+}
+function vClean(){
+  const its=t=>res.items.filter(i=>t.includes(i.tier)).sort((a,b)=>b.size-a.size),out=[];
+  const one=i=>row({id:i.id,name:i.name,sub:i.blockers?.length?closeFirst(i):i.note||(i.tier==='safe'?LOOK[i.id]?.[1]||i.what:FATE[i.tier]),ic:LOOK[i.id]?.[0]||'box',ids:[i.id],dis:off(i),warn:off(i)||i.note,size:i.size,more:()=>[i.blockers?.length?h('p',{class:'warn'},closeFirst(i)+' to include this.'):null,fact('What it is',i.what),fact('If you clear it',i.after),i.paths.length?fact('Where it is',...paths(i.paths)):null].filter(Boolean)});
+  for(const[title,t]of[['Safe to clear',['safe']],['Your choice',['rebuild','choice']]]){
+    let x=its(t);if(!x.length)continue;const total=sum(x),small=x.filter(i=>i.size<300*2**20&&!off(i)&&i.tier!=='choice'),g=small.length>2;if(g)x=x.filter(i=>!small.includes(i));
+    out.push(h('section',{class:'group'},h('div',{class:'gh'},h('h2',{},title),h('span',{class:'num soft'},size(total))),x.map(one),g?row({id:'small-'+t[0],name:small.length+' smaller items',sub:small.map(i=>i.name.replace(/ cache$/,'')).join(', '),ic:'stack',ids:small.map(i=>i.id),size:sum(small),more:()=>small.map(i=>h('div',{class:'sub'},h('div',{},h('b',{},i.name),h('small',{class:'soft'},i.after)),h('span',{class:'num'},size(i.size)),box([i.id],i.name)))}):null));
+  }
+  if(res.fixtures.length)out.push(h('section',{class:'group'},h('div',{class:'gh'},h('h2',{},'Large, but not cleaned from here')),res.fixtures.map(f=>{const[n,d,...x]=FIX[f.id](f);return row({id:'fx-'+f.id,name:n,sub:LOOK[f.id][1],ic:LOOK[f.id][0],size:f.size,more:()=>[h('p',{},d),...FIX[f.id](f).slice(2),fact('Where it is',...paths([f.path]))]})})));
+  return[h('div',{class:'clean'},h('div',{class:'dial'},h('div',{class:'huge',id:'sel'}),h('p',{class:'soft',id:'lead'}),h('button',{class:'knob',id:'go',onclick:confirmClean}),h('small',{class:'soft',id:'inc'}),goalForm()),h('div',{},goal?vPlan():null,advice('windows',new Set(all().filter(x=>!off(x)).map(x=>x.id)),x=>x),out))];
+}
+// The least painful way to a goal: things that come back by themselves first,
+// then downloads, then packages of old projects. Never anything gone for good.
+function plan(short,groups){
+  const need=short*1.05,got=[];let n=0; // sizes are estimates, so aim a little higher
+  for(const g of groups){const left=g.slice().sort((a,b)=>b.size-a.size);
+    while(n<need&&left.length){const i=Math.max(0,left.findLastIndex(x=>x.size>=need-n)),[x]=left.splice(i,1);got.push(x);n+=x.size}} // the smallest that finishes it, else the largest
+  return got;
+}
+const onDrive=i=>i.paths.length>0&&i.paths.every(p=>p.toLowerCase().startsWith(st.drive.toLowerCase()));
+const tiers=()=>[...['safe','rebuild'].map(t=>res.items.filter(i=>i.tier===t&&!off(i)&&onDrive(i))),oldProjects()];
+function aim(){const s=goal*GB-st.free;picks=new Set(s>0?plan(s,tiers()).map(x=>x.id):[])}
+function goalForm(){
+  const i=h('input',{type:'number',min:1,max:Math.floor(st.total/GB),step:1,value:goal||'',placeholder:'30','aria-label':'Gigabytes of free space you need'});
+  return h('form',{class:'goal',onsubmit:e=>{e.preventDefault();const n=Math.floor(+i.value);if(!(n>0))return i.focus();goal=n;aim();$('#view').scrollTop=0;draw()}},h('span',{},'I need'),i,h('span',{},'GB free'),h('button',{},goal?'Update':'Make a plan'),goal?h('button',{type:'button',class:'link soft',onclick:()=>{goal=0;defaults();draw()}},'Drop the goal'):null);
+}
+function vPlan(){
+  const short=goal*GB-st.free,box=(...k)=>h('section',{class:'card plan'},h('h2',{},`Plan for ${goal} GB free`),k);
+  if(short<=0)return box(h('p',{class:'soft'},`You already have ${size(st.free)} free, so nothing needs to go.`));
+  const p=picked(),opt=(ic,n,d,s,b)=>h('div',{class:'opt'},icon(ic),h('div',{},n,h('small',{class:'soft'},d)),h('span',{class:'num'},s),b||h('span'));
+  const step=(ic,n,d,f)=>{const x=p.filter(f);return x.length?opt(ic,n,d,size(sum(x))):null};
+  const see=id=>h('button',{onclick:()=>{openRow=id;draw().then(()=>$('.row.open')?.scrollIntoView({block:'center'}))}},'See how');
+  const more=[...res.items.filter(i=>i.blockers?.length&&i.tier!=='choice'&&onDrive(i)).map(i=>opt(LOOK[i.id]?.[0]||'box',i.name,closeFirst(i),size(i.size))),
+    ...res.items.filter(i=>i.tier==='choice'&&!off(i)&&!picks.has(i.id)&&(i.id==='bin'||onDrive(i))).map(i=>opt(LOOK[i.id]?.[0]||'box',i.name,FATE.choice,size(i.size),h('button',{onclick:()=>{picks.add(i.id);draw()}},'Add'))),
+    ...res.fixtures.filter(f=>['hiber','wsl','docker','avd'].includes(f.id)).map(f=>opt(LOOK[f.id][0],FIX[f.id](f)[0],LOOK[f.id][1],'uses '+size(f.size),see('fx-'+f.id)))];
+  const enough=sum(plan(short,tiers()))>=short;
+  return box(h('p',{id:'reach',role:'status'}),step('clock','Safe to clear',FATE.safe,x=>x.tier==='safe'),step('box','Downloads',FATE.rebuild,x=>x.tier==='rebuild'),step('folder','Project packages','Your code stays',x=>x.project),step('film','Your decision',FATE.choice,x=>x.tier==='choice'),
+    !enough&&more.length?[h('h2',{style:'margin-top:14px'},'What else could help'),more]:null);
+}
+const day=t=>new Date(t*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',...(days(t)>300?{year:'numeric'}:{})}),span=d=>d<2?'a day':d<14?Math.round(d)+' days':d<60?Math.round(d/7)+' weeks':Math.round(d/30.4)+' months';
+const signed=n=>(n<0?'\u2212':'+')+size(Math.abs(n));
+function story(g){
+  if(g.first)return[`${size(g.gain)} of new files in the last 30 days`,'A first look, judged by file dates. Scan again on another day to see how much your disk really grew.'];
+  const t=span((g.at-g.since)/86400),c=g.cleared>50*2**20?`You cleared ${size(g.cleared)} with Headroom in that time. `:'';
+  const f=g.fullAt?`At this pace the drive is full around ${new Date(g.fullAt*1000).toLocaleDateString('en-GB',{day:'numeric',month:'long'})}.`:'';
+  return[Math.abs(g.gain)<50*2**20?`Your disk stayed about the same for ${t}`:`Your disk ${g.gain>0?'grew':'shrank'} ${size(Math.abs(g.gain))} in ${t}`,c+f||`${size(g.then)} was in use on ${day(g.since)}, ${size(g.used)} at the last scan.`];
+}
+const OWN={'linux (wsl)':['disk','Grows with your Linux files, but doesn\u2019t shrink by itself'],'docker disk':['disk','Images, containers and volumes'],'project packages':['folder','Installed packages and build files'],'temporary files':['clock','Leftovers from programs and installers'],'hibernation file':['moon','Sized by Windows'],'page file':['win','Grows when memory runs short'],windows:['win','Mostly updates'],hidden:['eye','Often restore points, which Headroom can\u2019t look into'],capcut:['film'],chrome:['globe'],edge:['globe'],'edge webview':['globe'],firefox:['globe'],'vs code':['code'],cursor:['code'],discord:['chat'],whatsapp:['chat'],documents:['folder'],downloads:['folder'],pictures:['folder'],videos:['film'],onedrive:['folder'],copilot:['globe'],teams:['chat'],desktop:['folder'],'windows recovery update':['win','Working files of a Windows update'],'recycle bin':['bin','Deleted files that still take up space']};
+async function vGrew(){
+  grow=await api('growth',since);const g=grow,rows=g.rows.filter(r=>r.gain>0),less=g.rows.filter(r=>r.gain<0).sort((a,b)=>a.gain-b.gain),max=Math.max(...g.rows.map(r=>Math.abs(r.gain)),1);
+  const short=p=>{const x=p.split('\\').filter(Boolean);while(x.length>2&&x.at(-1).length>30)x.pop();return x.length>4?'\u2026\\'+x.slice(-2).join('\\'):p},to=p=>()=>{if(/\.(vhdx|sys)$/i.test(p))return reveal(p);where=p;sel=null;go('explore')};
+  const one=r=>{const c=Object.values(r.clean).reduce((a,b)=>a+b,0),can=Math.min(c,r.size),much=can>100*2**20&&can>r.gain*.2,o=OWN[r.key]||[],up=r.gain>0;
+    return row({id:'g-'+r.key,name:r.name,sub:much?`${size(can)} can be cleared`:o[1]||(up&&r.places.length?'Mostly in '+short(r.places[0].path):'Now '+(r.size?size(r.size):'gone')),ic:o[0]||'box',val:signed(r.gain),meter:100*Math.abs(r.gain)/max,less:!up,more:()=>[
+      o[1]&&much?h('p',{class:'soft'},o[1]+'.'):null,r.key==='hidden'?h('p',{class:'soft'},'The drive changed by this much more than the files Headroom could read.'):fact('Now uses',size(r.size)+(can>100*2**20?`, of which ${size(can)} can be cleared`:'')),
+      r.places.length&&up?fact(g.first?'Where the new files are':'Where it grew',...r.places.map(p=>h('div',{class:'between'},h('button',{class:'link soft',style:'text-align:left;white-space:normal',onclick:to(p.path)},p.path),h('span',{class:'num',style:'flex:none'},signed(p.gain))))):null,
+      r.key==='project packages'?h('div',{class:'acts'},h('button',{onclick:()=>go('projects')},'Review in Projects')):r.key==='linux (wsl)'||r.key==='docker disk'?h('div',{class:'acts'},h('button',{onclick:()=>go('linux')},'Open the Linux page')):can>100*2**20?h('div',{class:'acts'},h('button',{onclick:()=>go('clean')},'Review in Clean up')):null].filter(Boolean)})};
+  const pick=g.days.length?h('select',{'aria-label':'Compare with',onchange:e=>{since=e.target.value;draw()}},g.days.slice().reverse().map(d=>h('option',{value:d,selected:d===g.day?'':null},'Since '+new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})))):null,top=rows.slice(0,8),rest=rows.slice(8);
+  return[h('div',{class:'wide'},h('div',{class:'gh',style:'align-items:center'},h('h2',{},g.first?'Where the new files are':'What filled it'),pick),
+    rows.length?[top.map(one),rest.length?h('details',{},h('summary',{class:'soft',style:'padding:8px 2px'},`${rest.length} smaller changes, ${signed(rest.reduce((n,r)=>n+r.gain,0))}`),h('div',{},rest.map(one))):null]:h('p',{class:'soft'},'Nothing took noticeably more space.'),
+    g.first&&rows.length?h('p',{class:'soft',style:'margin-top:12px'},'New files often replace old ones, for example after an update, so your disk may have grown less than this.'):null,
+    less.length?[h('div',{class:'gh',style:'margin-top:26px'},h('h2',{},'Got smaller')),less.slice(0,8).map(one)]:null,
+    h('div',{class:'between',style:'margin-top:26px;flex-wrap:wrap'},h('small',{class:'soft'},'After each scan, Headroom saves folder names and sizes on this PC to compare with later. They are never sent anywhere.'),h('button',{class:'link soft',onclick:()=>ask([h('h2',{},'Delete the saved scans?'),h('p',{},'Headroom forgets how big things were, so the comparison starts again with your next scan. Your own files are not touched.')],'Delete saved scans',async()=>{try{await api('forgetScans');since='';await draw()}catch(e){say(e)}})},'Delete saved scans')))];
+}
+// Linux: name, what happens to it afterwards, icon, what it is, what clearing it means.
+const PKG='Packages download again on the next install.',LINUX={
+npm:['npm cache','rebuild','box','Downloaded JavaScript packages.',PKG],npx:['npx tools','rebuild','box','Command-line tools that npx downloaded to run once.','A tool downloads again the next time you run it with npx.'],yarn:['Yarn cache','rebuild','box','Downloaded JavaScript packages.',PKG],pip:['pip cache','rebuild','box','Downloaded Python packages.',PKG],uv:['uv cache','rebuild','box','Downloaded Python packages and tools run with uvx.',PKG],pnpm:['pnpm cache','rebuild','box','Package information and tools run with pnpm dlx. The pnpm store is not touched.','It downloads again when needed.'],bun:['Bun cache','rebuild','box','Downloaded JavaScript packages.',PKG],
+gobuild:['Go build cache','rebuild','box','Compiled Go packages.','The next Go build takes longer.'],gomod:['Go module cache','rebuild','box','Downloaded Go modules.','Modules download again on the next build.'],gradle:['Gradle caches','rebuild','box','Android and Java build dependencies.','The next build downloads them again and takes longer.'],cargo:['Cargo downloads','rebuild','box','Downloaded Rust packages and their source. Installed tools and settings stay.','Packages download again on the next build.'],
+playwright:['Playwright browsers','rebuild','globe','Test browsers downloaded by Playwright.','Run “npx playwright install” before the next test run.'],cypress:['Cypress browsers','rebuild','globe','Test runner versions downloaded by Cypress.','Run “npx cypress install” before the next test run.'],electron:['Electron downloads','rebuild','box','Electron versions used to build desktop apps.','They download again on the next build.'],nodegyp:['Node build headers','rebuild','box','Files used to compile Node add-ons.','They download again when needed.'],hardhat:['Hardhat compilers','rebuild','box','Solidity compilers.','They download again on the next build.'],huggingface:['Hugging Face models','rebuild','box','Downloaded AI models and datasets.','They download again when used, which can take long. Some may need you to accept their terms again.'],
+thumbs:['Thumbnails','safe','stack','Small previews of pictures.','They are made again when needed.'],trash:['Linux trash','choice','bin','Files you deleted in Linux file managers.','They can no longer be restored.'],tmp:['Old temporary files','choice','clock','Things in /tmp where nothing has changed for three days. You or a program may have put them there.','They are gone for good, so look through the folder first.'],claude:['Old Claude Code work folders','choice','clock','Scratch files from Claude Code sessions where nothing has changed for three days. They can include test builds, screenshots and drafts. Your conversations are kept somewhere else and stay.','Files that only exist there are gone for good.']};
+const ids2=x=>'lx-'+x.id,tilde=p=>lin.look&&p.startsWith(lin.look.home+'/')?'~'+p.slice(lin.look.home.length):p,linName=id=>id.startsWith('project:')?tilde(id.slice(8)):LINUX[id]?.[0]||id;
+const linAll=()=>lin?.look?[...lin.look.items.filter(i=>LINUX[i.id]&&i.size>0),...lin.look.projects.filter(p=>!p.held)]:[],linPicked=()=>linAll().filter(x=>lx.has(ids2(x))),disks=()=>lin.distros.filter(d=>!d.docker);
+const linCall=async(m,a)=>{try{await api(m,a);lin=await api('linux');await draw()}catch(e){say(e)}},linReveal=async p=>{try{await api('linuxReveal',p)}catch(e){say(e)}};
+function linuxDial(){const b=$('#lgo');if(!b)return;const s=sum(linPicked());$('#lsel').textContent=s?size(s):'0 GB';$('#llead').textContent=s?'selected to clear':'Switch on what you want to clear';b.disabled=!s;b.textContent=s?'Free '+size(s).replace(' ','\u00a0'):'Nothing selected'}
+function linuxLive(){const n=$('#lnow');if(n)n.textContent=lin.phase==='cleaning'?(lin.working?'Clearing '+linName(lin.working):'Checking what is in use'):lin.phase==='shrinking'&&lin.percent?`Shrinking, ${lin.percent}%`:LPHASE[lin.phase]||''}
+const LPHASE={looking:'Reading folders. A large Linux takes about a minute.',trimming:'Marking the empty space',stopping:'Stopping Linux',shrinking:'Shrinking the disk file'};
+function askShrink(d){ask([h('h2',{},`Shrink the ${d.docker?'Docker':d.name} disk file?`),h('p',{class:'warn'},'This closes every Linux window and program, including terminals, dev servers and Claude Code sessions. Save your work first, and keep Headroom open until it finishes.'),h('p',{},'Your files inside stay. Linux starts again the next time you open it.'),
+  d.docker?h('p',{class:'soft'},'Quit Docker Desktop first. Some people have reported a damaged disk after compacting, so export any volume you can’t lose.'):[h('p',{class:'soft'},'Some people have reported a damaged disk after compacting. If you can’t lose what is inside, first back it up to another drive:'),cmd(`wsl --export "${d.name}" D:\\linux-backup.tar`)]].flat(),'Stop Linux and shrink',()=>linCall(d.docker?'dockerShrink':'linuxShrink',d.name))}
+function askLinux(){const p=linPicked(),perm=p.filter(x=>LINUX[x.id]?.[1]==='choice');ask([h('h2',{},`Free about ${size(sum(p))} in ${lin.look.name}?`),h('ul',{},p.map(x=>h('li',{},linName(x.id)+', '+size(x.size)))),h('p',{},'These are deleted permanently. Anything a running program uses is left alone.'),perm.length?h('p',{class:'warn'},'Gone for good: '+perm.map(x=>LINUX[x.id][0]).join(', ')+'.'):null].filter(Boolean),`Free ${size(sum(p))}`,()=>linCall('linuxClean',JSON.stringify(p.map(x=>x.id))))}
+function shrinkCard(){
+  const L=lin.look;return h('div',{class:'card',style:'margin:0 0 26px'},h('h2',{},'Give space back to Windows'),lin.distros.map(d=>{const u=!d.docker&&L?.name===d.name?L.used:0,back=Math.max(0,d.size-u-d.slack);
+    return h('div',{class:'set'},h('div',{style:'flex:1;min-width:200px'},d.docker?'Docker':d.name,h('small',{class:'soft'},u?`The disk file takes ${size(d.size)}, Linux uses ${size(u)} of it`:`The disk file takes ${size(d.size)}`)),u?h('span',{class:'num'},back>2**29?'about '+size(back)+' to gain':'little to gain'):null,h('button',{onclick:()=>askShrink(d)},'Shrink…'))}));
+}
+async function vLinux(){
+  lin=await api('linux');const L=lin.look,D=disks();if(lin.version!==linAt){linAt=lin.version;lx.clear()}
+  if(!lin.distros.length)return[h('div',{class:'start'},h('h1',{},'No Linux on this PC'),h('p',{class:'soft'},'This page clears and shrinks Linux installed through WSL 2. None was found for your Windows user.'))];
+  if(lin.phase){const s=['trimming','stopping','shrinking'],at=s.indexOf(lin.phase);setTimeout(linuxLive);
+    return[h('div',{class:'live'},h('h1',{},at>=0?`Shrinking the ${lin.name} disk file`:lin.phase==='cleaning'?`Clearing space in ${lin.name}`:`Looking inside ${lin.name}`),at>=0?h('div',{class:'steps'},['Mark empty space','Stop Linux','Shrink'].map((n,i)=>h('div',{class:'step'+(i<at?' past':i===at?' now':'')},n))):null,h('p',{class:'wait',role:'status'},h('span',{id:'lnow'})),
+      lin.phase==='looking'?h('div',{class:'acts'},h('button',{onclick:()=>api('linuxStop')},'Stop'),h('span',{class:'soft'},'Nothing is deleted while scanning.')):at>=0?h('p',{class:'soft'},'Keep Headroom open and don’t start Linux until this is done.'):null)]}
+  const f=lin.last,msg=[lin.error?h('p',{class:'bad',role:'alert',style:'margin-bottom:16px'},lin.error+(/[.!]$/.test(lin.error)?'':'.')):null,
+    f?h('p',{role:'status',style:'margin-bottom:16px'},f.kind==='shrink'?h('b',{},f.freed>2**20?`${size(f.freed)} is back in Windows.`:'The disk file was already as small as it gets.'):[h('b',{},`${size(f.freed)} freed inside ${f.name}.`),' Windows gets it when you shrink the disk file.',f.kept?` ${count(f.kept)} item${f.kept===1?' was':'s were'} in use and stayed.`:'']):null];
+  if(!L)return[h('div',{class:'wide'},msg,D.length?h('div',{class:'start',style:'min-height:0;padding:34px 0 44px'},h('h1',{},'See what Linux is holding on to'),h('p',{class:'soft'},'Linux keeps its files in one big disk file that never shrinks by itself. Scanning starts Linux if it isn’t running.'),h('button',{class:'knob',onclick:()=>linCall('linuxLook',$('#ldis')?.value||D[0].name)},'Scan '+(D.length>1?'Linux':D[0].name)),D.length>1?h('select',{id:'ldis','aria-label':'Linux to scan'},D.map(d=>h('option',{},d.name))):null):null,shrinkCard())];
+  const items=L.items.filter(i=>LINUX[i.id]&&(i.size>5*2**20||i.held)),one=i=>{const[n,t,ic,w,a]=LINUX[i.id],all=!i.size&&i.held>0;return row({id:ids2(i),name:n,sub:all?'In use by a running program':i.held?`${FATE[t]}. ${i.held} in use will stay`:FATE[t],warn:i.held>0,ic,ids:[ids2(i)],dis:all,size:i.size,more:()=>[all?h('p',{class:'warn'},'Close the programs that use it and scan again. Claude Code tools often run from here.'):null,fact('What it is',w),fact('If you clear it',a),fact('Where it is',h('button',{class:'link soft',onclick:()=>linReveal(i.path)},tilde(i.path)))].filter(Boolean)})};
+  const proj=p=>row({id:ids2(p),name:tilde(p.path).split('/').slice(0,-1).pop()==='~'?'Home folder':p.path.split('/').at(-2),sub:p.held?'A running program uses this project':`${p.kind}, ${p.lastWork?'project changed '+ago(p.lastWork):'no other files beside it'}`,warn:!!p.held,ic:'folder',ids:[ids2(p)],dis:!!p.held,size:p.size,more:()=>[fact('What it is',p.kind==='node_modules'?'Installed packages of this project. They install again.':p.kind==='Python environment'?'Installed Python packages of this project. Create it again before you run the project.':'Build output. The next build makes it again.'),fact('Where it is',h('button',{class:'link soft',onclick:()=>linReveal(p.path)},tilde(p.path)))]});
+  const sec=(t,x,f,b)=>x.length?h('section',{class:'group'},h('div',{class:'gh',style:'align-items:center'},h('h2',{},t),h('div',{class:'acts'},b,h('span',{class:'num soft'},size(sum(x))))),x.slice(0,8).map(f),x.length>8?h('details',{},h('summary',{class:'soft',style:'padding:8px 2px'},`${x.length-8} more, ${size(sum(x.slice(8)))}`),h('div',{},x.slice(8).map(f))):null):null;
+  const all=x=>h('button',{class:'link',onclick:()=>toggle(x.map(ids2),true)},'Select all'),back=items.filter(i=>LINUX[i.id][1]!=='choice'),mine=items.filter(i=>LINUX[i.id][1]==='choice'),old=L.projects.filter(p=>!p.held&&p.lastWork&&days(p.lastWork)>=60);
+  const list=(x,n)=>x.map(f=>h('div',{class:'between'},h('div',{style:'min-width:0'},h('button',{class:'link',style:'text-align:left;white-space:normal;overflow-wrap:anywhere',onclick:()=>linReveal(f.path)},tilde(f.path)),n?h('small',{class:'soft'},'Changed '+ago(f.modified)):null),h('span',{class:'num',style:'flex:none'},size(f.size))));
+  return[h('div',{class:'clean'},h('div',{class:'dial'},h('div',{class:'huge',id:'lsel'}),h('p',{class:'soft',id:'llead'}),h('button',{class:'knob',id:'lgo',onclick:askLinux}),h('small',{class:'soft'},'You confirm before anything is deleted.'),D.length>1?h('select',{style:'margin-top:22px','aria-label':'Linux to scan',onchange:e=>linCall('linuxLook',e.target.value)},D.map(d=>h('option',{selected:d.name===L.name?'':null},d.name))):null,h('button',{style:'margin-top:18px',onclick:()=>linCall('linuxLook',L.name)},'Scan again')),
+    h('div',{},msg,advice('linux',new Set(linAll().map(x=>x.id)),x=>'lx-'+x),shrinkCard(),sec('Comes back when needed',back,one,all(back.filter(i=>i.size))),sec('Project packages and builds',L.projects,proj,old.length?h('button',{class:'link',onclick:()=>toggle(old.map(ids2),true)},'Select untouched for 60 days'):null),sec('Only you can decide',mine,one),
+      h('div',{class:'card'},h('h2',{},'Large, but not cleaned from here'),L.folders.length?fold('Folders','',h('p',{class:'soft'},'Without what is listed above.'),list(L.folders)):null,L.files.length?fold('Files over 100 MB','',list(L.files.slice(0,20),true)):null)))];
+}
+function vProjects(){
+  const p=res.projects,old=oldProjects(),max=Math.max(...p.map(x=>x.size),1);
+  if(!p.length)return[h('div',{class:'wide'},h('h1',{},'Code projects'),h('p',{class:'soft'},'None found. Headroom looks for installed packages and build output next to a project file such as package.json or Cargo.toml.'))];
+  return[h('div',{class:'wide'},h('h1',{},'Code projects'),h('p',{class:'soft'},'Your code stays. Only packages and build files go. Packages shared with a pnpm store free less than shown.'),
+   old.length?h('div',{class:'card between',style:'padding:16px 18px;flex-wrap:wrap'},h('b',{style:'font-size:19px;letter-spacing:-.015em'},`${size(sum(old))} in ${old.length} folders untouched for 60 days`),h('div',{class:'acts',style:'border:0'},h('button',{onclick:()=>toggle(p.map(x=>x.id),false)},'Clear selection'),h('button',{class:'main',onclick:()=>toggle(old.map(x=>x.id),true)},'Select these'))):null,
+   h('div',{class:'card'},p.map(x=>h('div',{class:'proj'},icon('folder'),h('div',{style:'min-width:0'},h('button',{class:'link',style:'text-decoration:none;font-weight:500',title:x.path,onclick:()=>reveal(x.path)},base(x.project)),h('small',{class:days(x.lastWork)<7?'warn':'soft'},`${x.kind}, changed ${ago(x.lastWork)}`)),h('div',{class:'meter'},h('i',{style:`width:${100*x.size/max}%`})),h('span',{class:'num'},size(x.size)),box([x.id],base(x.project)+', '+x.kind)))))];
+}
+const SURE={sure:'Sure',fairly:'Fairly sure',unsure:'Not sure'};
+function vPanel(){
+  const p=$('#panel');if(!p||!sel)return;const s=sel,c=s.clean||{},n=Object.values(c).reduce((a,b)=>a+b,0),j=ai.job?.kind==='explain'&&ai.job.path===s.path?ai.job:null;
+  const ask=async()=>{try{await api('aiExplain',s.path)}catch(e){ai.job={kind:'explain',path:s.path,state:'error',error:String(e.message||e)};return vPanel()}ai=await api('ai');vPanel()};
+  const seen=()=>{const pre=h('pre',{},'…'),d=h('details',{},h('summary',{class:'soft'},'See exactly what is sent'),pre);d.ontoggle=async()=>{if(d.open)try{pre.textContent=await api('aiPreview',s.path)}catch(e){pre.textContent=String(e.message||e)}};return d};
+  let b=[];
+  if(s.root)b=[h('p',{class:'soft'},'Select a block to see what it is.')];
+  else if(!s.dir)b=[h('p',{class:'soft'},s.hint)];
+  else if(j?.state==='working')b=[h('p',{class:'wait',role:'status'},h('span',{},'Asking Claude'))];
+  else if(j?.state==='done')b=[h('p',{class:'what'},j.answer.what),fact('If you remove it',j.answer.remove),fact('How sure',SURE[j.answer.sure]+(j.answer.why?'. '+j.answer.why:''))];
+  else if(ai.on)b=[j?.error?h('p',{class:'bad',role:'alert'},j.error+'.'):null,h('button',{onclick:ask},j?.error?'Try again':'What is this?'),h('small',{class:'soft'},'Asks Claude. Only names, sizes and dates are sent.'),seen()];
+  else b=[h('p',{class:'soft'},'Not sure what this is? Claude can explain it, using your own key.'),h('button',{onclick:()=>go('system')},'Set up explanations')];
+  p.replaceChildren(...[h('div',{},h('h2',{},s.name),h('div',{class:'size num'},size(s.size))),n>2**20?h('p',{},`${size(Math.min(n,s.size))} of this can be cleared from Clean up or Projects.`):null,...b,
+   h('div',{class:'end'},s.open?h('button',{onclick:s.open},'Look inside'):null,s.dir?h('button',{class:'link soft',onclick:()=>reveal(s.path)},'Show in File Explorer'):null,j?.state==='done'?h('small',{class:'soft'},'AI advice from Claude. Check before you delete.'):null)].filter(Boolean));
+}
+async function vExplore(){
+  const d=await api('explore',where||st.drive);ai=await api('ai');const parts=d.path.split('\\').filter(Boolean),nav=p=>{where=p;sel=null;draw()},pre=d.path.endsWith('\\')?d.path:d.path+'\\';
+  const kids=d.kids.filter(k=>k.size>0).map(k=>({...k,dir:true,path:pre+k.name,open:()=>nav(pre+k.name)})),rest=d.size-sum(kids)-d.own;
+  if(d.own>0)kids.push({name:'Files in this folder',size:d.own,hint:'Single files that sit directly in this folder. The biggest on the drive are listed below.'});if(rest>2**20)kids.push({name:'Smaller folders',size:rest,hint:'Folders too small to show one by one.'});kids.sort((a,b)=>b.size-a.size);
+  const min=d.size/700,big=kids.filter(k=>k.size>=min),tiny=kids.filter(k=>k.size<min);if(tiny.length)big.push({name:tiny.length+' smaller items',size:sum(tiny),hint:'Each of these is too small to show here.'});
+  const here={name:parts.length>1?parts.at(-1):'Drive '+parts[0],size:d.size,path:d.path,dir:true,root:parts.length<2,clean:{}};kids.forEach(k=>Object.entries(k.clean||{}).forEach(([t,v])=>here.clean[t]=(here.clean[t]||0)+v));
+  sel=sel&&kids.find(k=>k.path&&k.path===sel.path)||here;
+  const map=h('div',{class:'map'}),mark=()=>[...map.children].forEach(t=>t.setAttribute('aria-pressed',t.k===sel));
+  const lay=()=>{const W=map.clientWidth,H=map.clientHeight;if(!W)return;map.replaceChildren(...squarify(big,0,0,W,H).map(([k,x,y,w,t])=>{const c=k.clean||{},safe=c.safe||0,n=Object.values(c).reduce((a,b)=>a+b,0),f=Math.min(1,n/k.size);
+    const e=h('button',{class:'tile',ondblclick:k.open,onclick:()=>{sel=k;mark();vPanel()},onkeydown:v=>{if(v.key==='Enter'&&sel===k&&k.open){v.preventDefault();k.open()}},title:`${k.name}, ${size(k.size)}${n>2**20?`. ${size(n)} can be cleared`:''}`,'aria-label':`${k.name}, ${size(k.size)}`,style:`left:${x}px;top:${y}px;width:${Math.max(1,w-5)}px;height:${Math.max(1,t-5)}px`},n>0?h('div',{class:'fill',style:`height:${100*f}%`},h('i',{class:'maybe',style:`flex-grow:${n-safe}`}),h('i',{style:`flex-grow:${safe}`})):null,w>78&&t>54?h('span',{},k.name,h('i',{class:'num'},size(k.size))):null);e.k=k;return e}));mark()};
+  new ResizeObserver(lay).observe(map);
+  return[h('div',{class:'crumbs'},parts.flatMap((x,i)=>[i?h('span',{class:'soft'},'›'):null,i<parts.length-1?h('button',{class:'link',onclick:()=>nav(i?parts.slice(0,i+1).join('\\'):parts[0]+'\\')},x):h('b',{},x)])),
+   h('div',{class:'explore'},h('div',{style:'display:flex;flex-direction:column;min-width:0'},Object.assign(map,{style:'flex:1'}),h('small',{class:'keys soft'},h('span',{},h('i',{class:'key'}),'Safe to clear'),h('span',{},h('i',{class:'key maybe'}),'Your choice'),h('span',{},'Double-click a folder to look inside'))),h('aside',{class:'panel',id:'panel','aria-live':'polite'})),
+   h('div',{class:'card'},h('h2',{},'Largest files on this drive'),h('p',{class:'soft',style:'padding:12px 0'},'Open one in File Explorer to decide for yourself. Headroom doesn’t delete personal files.'),d.big.slice(0,30).map(f=>h('div',{class:'between',style:'padding:10px 0'},h('div',{style:'min-width:0'},h('button',{class:'link',onclick:()=>reveal(f.path)},f.path),h('small',{class:'soft'},'Changed '+ago(f.modified))),h('span',{class:'num',style:'flex:none'},size(f.size)))))];
+}
+const clock=t=>t?new Date(t*1000).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'not yet';
+const watchDo=async(m,a)=>{try{await api(m,a);await draw()}catch(e){say(e)}};
+function vWatch(w){
+  const muted=Object.entries(w.muted);
+  return h('div',{class:'card'},h('h2',{},'Keep an eye on my disk'),
+   h('div',{class:'set'},h('div',{style:'flex:1;min-width:240px'},'Tell me when something needs attention',h('small',{class:'soft'},w.on?`Last check: ${clock(w.lastCheck)}. Last full look: ${clock(w.lastScan)}.`:'Adds an icon near the clock. Off until you turn it on.')),h('input',{type:'checkbox',role:'switch','aria-label':'Keep an eye on my disk',checked:w.on,onchange:e=>watchDo('watchSet',e.target.checked?'on':'off')})),
+   fold('What it watches','',h('p',{},'Free space every five minutes. Once a day, when you are away and the PC is plugged in, it reads the whole drive.'),h('p',{},'It tells you when space runs low or will within a week, when something grows more than usual, when at least 5 GB can be cleared safely, and when Linux can give back 10 GB or more.'),h('p',{},'At most one notification a day, unless the drive is almost full. It never deletes anything, never starts Linux and sends nothing anywhere.'),h('p',{},'It runs until you sign out or restart, and comes back the next time you open Headroom.')),
+   muted.length?fold('Not telling you about',String(muted.length),muted.map(([id,t])=>h('div',{class:'between'},h('span',{},t),h('button',{onclick:()=>watchDo('watchUnmute',id)},'Tell me again')))):null);
+}
+function vAlert(f){return h('div',{class:'card alert',role:'status'},h('div',{style:'flex:1;min-width:240px'},h('b',{},f.title),h('p',{class:'soft'},f.text)),h('div',{class:'acts'},h('button',{onclick:()=>watchDo('watchLater')},'Remind me tomorrow'),f.urgent?null:h('button',{onclick:()=>watchDo('watchMute',f.id)},'Don’t tell me again'),h('button',{class:'link soft',onclick:()=>watchDo('watchDismiss')},'Dismiss')))}
+function vAI(){
+  const j=ai.job?.kind==='key'?ai.job:null,w=j?.state==='working',set=async s=>{try{await api('aiSet',JSON.stringify({on:ai.on,cheap:ai.cheap,...s}));await sync()}catch(e){say(e)}},sync=async()=>{ai=await api('ai');draw()};
+  const input=h('input',{class:'key-in',type:'password',placeholder:'Paste your key here',autocomplete:'off',spellcheck:'false','aria-label':'Your Claude API key',disabled:w}),save=async()=>{const k=input.value;input.value='';try{await api('aiKey',k)}catch(e){return say(e)}await sync()};input.onkeydown=e=>{if(e.key==='Enter')save()};
+  return h('div',{class:'card'},h('h2',{},'Suggestions and explanations with AI'),
+   ai.hasKey?h('div',{class:'set'},h('span',{},'Use Claude with your own key'),h('input',{type:'checkbox',role:'switch','aria-label':'Use Claude with your own key',checked:ai.on,onchange:e=>set({on:e.target.checked})})):h('p',{class:'soft',style:'padding:12px 0'},'Claude can suggest what to clear on the Clean up and Linux pages, and explain any folder in Explore. It only advises. It can’t select or delete anything.'),
+   h('div',{class:'set'},h('div',{},'Your API key',h('small',{class:j?.error?'bad':'soft'},j?.error?j.error+'.':ai.hasKey?'Saved in Windows Credential Manager':'Checked once, then kept in Windows Credential Manager')),
+    ai.hasKey?h('button',{onclick:()=>ask([h('h2',{},'Remove your key?'),h('p',{},'Headroom deletes it from this PC. The key itself keeps working until you delete it in the Claude Console.')],'Remove key',async()=>{try{await api('aiForget');await sync()}catch(e){say(e)}})},'Remove'):h('div',{class:'acts'},input,h('button',{onclick:save,disabled:w},w?'Checking…':'Save key'),open('key','Get a key'))),
+   h('div',{class:'set'},h('div',{},'Answers',h('small',{class:'soft'},ai.cheap?'Quick and simple, well under a cent each':'Most reliable. A few cents each')),h('div',{class:'seg'},h('button',{'aria-pressed':String(!ai.cheap),onclick:()=>set({cheap:false})},'Best'),h('button',{'aria-pressed':String(!!ai.cheap),onclick:()=>set({cheap:true})},'Cheaper'))),
+   h('div',{class:'two'},h('div',{},h('b',{},'Sent when you ask'),h('p',{class:'soft'},'Folder and project names, sizes and dates')),h('div',{},h('b',{},'Never sent'),h('p',{class:'soft'},'File contents, your Windows user name'))));
+}
+async function vSystem(){
+  const[s,hist]=[await api('system'),await api('history')];ai=await api('ai');const on=s.startup.filter(x=>x.on),up=s.uptime/86400,used=s.memTotal-s.memFree,b=(l,t)=>h('button',{onclick:()=>api('open',l)},t),a=(...x)=>h('div',{class:'acts'},x);
+  return[h('div',{class:'wide'},h('h1',{},'System'),vWatch(await api('watch')),vAI(),
+   h('div',{class:'card'},h('h2',{},'Free space through Windows'),
+    fold('Hibernation file',size(s.hiber),h('p',{},'Keeping only fast startup roughly halves the default file, but removes Hibernate. Turning it off removes the whole file and fast startup too. On a laptop, Hibernate protects unsaved work when the battery runs out, so save before leaving it asleep.'),a(admin('hiberReduced','Keep fast startup only'),admin('hiberOff','Turn hibernation off'),admin('hiberFull','Restore full hibernation')),h('p',{class:'soft'},'Windows asks for permission, then a window shows the result.'),open('power','Microsoft on hibernation file types')),
+    fold('Old Windows update files','',h('p',{},'Runs Microsoft’s component cleanup. It can take many minutes. You may no longer be able to uninstall older updates.'),a(admin('dism','Clean up update files')),h('p',{class:'soft'},'Windows asks for permission, then a window shows the result.'),open('winsxs','Microsoft on component cleanup')),
+    fold('Automatic cleanup','',h('p',{},'Storage Sense clears temporary files when space runs low. Check its Downloads setting before turning it on.'),a(b('storage','Open Storage Sense')))),
+   h('div',{class:'card'},h('h2',{},'How the PC is doing'),
+    fold('Memory in use',`${size(used)} of ${size(s.memTotal)}`,h('p',{},used/s.memTotal>.85?'Memory is nearly full. Closing programs will help more than any cleanup.':'There is room to spare. Memory cleaners would not help.')),
+    fold('Time since restart',up<1?Math.round(s.uptime/3600)+' hours':Math.round(up)+' days',h('p',{},up>14?'A restart finishes updates and releases files held open.':'Restarting now and then finishes updates. Nothing to do.')),
+    fold('SSD trim',s.trim==='on'?'On':s.trim==='off'?'Off':'Unknown',h('p',{},s.trim==='on'?'Windows tells the drive which space is free. Nothing to do.':'If this drive is an SSD, search Windows for “Defragment and Optimize Drives” and check that it is scheduled.')),
+    fold('Programs that start with Windows',on.length+' on',h('p',{},on.map(x=>x.name).join(', ')),h('p',{class:'soft'},'Startup shortcuts and Store apps are listed in Windows Settings too.'),a(b('startup','Choose startup apps')))),
+   h('div',{class:'card'},h('h2',{},'Past cleanups'),hist.length?hist.map(r=>fold(new Date(r.at*1000).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),size(r.freed),h('p',{},r.outcomes.map(o=>o.name+(o.error?' (not cleaned)':'')).join(', ')))):h('p',{class:'soft',style:'padding:12px 0'},'None yet. Each cleanup is listed here with the space it actually freed.')),
+   h('div',{class:'card'},h('h2',{},'What works, and what doesn’t'),vWhy()))];
+}
+let turn=0;
+async function draw(){
+  const me=++turn,t=tab,m=$('#view'),y=m.scrollTop,opened=[...m.querySelectorAll('.card>details')].map(d=>d.open);
+  $('#nav').replaceChildren(...Object.entries(NAV).map(([k,[n,i]])=>h('button',{'aria-current':k===tab?'page':null,title:n,onclick:()=>go(k)},icon(i),h('span',{},n))));let v;
+  try{
+    if(t==='clean'||t==='linux')ai=await api('ai');
+    if(t==='system')v=await vSystem();
+    else if(t==='linux')v=await vLinux();
+    else if(busy())v=t==='clean'?[vBusy()]:[h('div',{class:'start'},h('h1',{},'Still working'),h('p',{class:'soft'},'This page fills in when the scan or cleanup finishes.'))];
+    else if(!res)v=[vStart()];
+    else if(done&&t==='clean')v=[vDone()];
+    else v=t==='clean'?vClean():t==='grew'?await vGrew():t==='projects'?vProjects():await vExplore();
+  }catch(e){v=[h('p',{class:'bad'},String(e.message||e))]}
+  if(!busy())try{const f=(await api('watch')).finding;if(f&&f.page===t)v=[vAlert(f),...v.flat(9)]}catch{}
+  if(me!==turn)return;
+  if(notice){v=[h('p',{class:'bad',role:'alert',style:'margin-bottom:14px'},notice),...v];notice=''}
+  m.replaceChildren(...v.flat(9).filter(Boolean));if(t==='system'&&m.dataset.tab===t)m.querySelectorAll('.card>details').forEach((d,i)=>d.open=!!opened[i]);m.dataset.tab=t;m.scrollTop=y;refresh();vPanel();
+}
+function go(t){if(t!=='clean')done=false;tab=t;$('#view').scrollTop=0;return draw()}
+async function scan(){try{await api('scan',$('#drive').value||st.drive);res=null;where='';sel=null;grow=null;since='';shown=-1;done=false;picks.clear();tab='clean';await poll(true)}catch(e){say(e)}}
+function confirmClean(){const p=picked(),perm=p.some(x=>x.tier==='choice');
+  ask([h('h2',{},`Free about ${size(pickedSize())}?`),h('ul',{},p.map(x=>h('li',{},(x.name||x.path)+', '+size(x.size)))),h('p',{},'These are deleted permanently, not moved to the Recycle Bin.'),perm&&h('p',{class:'warn'},'Gone for good: '+p.filter(x=>x.tier==='choice').map(x=>x.name).join(', ')+'.'),p.some(x=>x.project)&&h('p',{class:'warn'},'Stop dev servers running in these projects first.')].filter(Boolean),`Free ${size(pickedSize())}`,async()=>{try{await api('clean',JSON.stringify([...picks]));tab='clean';await poll(true)}catch(e){say(e)}})}
+let polling=false;
+async function poll(force){if(polling&&!force)return;polling=true;try{
+  const was=st.phase;st=await api('status');if(NAV[st.open])await go(st.open);
+  if(ai.job?.state==='working'){ai=await api('ai');if(ai.job?.state!=='working'){if(ai.job?.kind==='key'){if(tab==='system')await draw()}else if(ai.job?.kind==='advice'){if(tab===(ai.job.path==='linux'?'linux':'clean'))await draw()}else vPanel()}}
+  if(st.phase==='ready'&&st.version!==shown){const first=!res;res=await api('result');shown=st.version;
+    if(first)goal?aim():defaults();else{picks=new Set([...picks].filter(i=>{const x=all().find(x=>x.id===i);return x&&!res.last?.outcomes.some(o=>!o.error&&o.name===(x.name||x.path))}));if(res.last){done=true;tab='clean';goal=0}}
+    $('#view').scrollTop=0;await draw()}
+  else if(st.phase==='idle'&&was!=='idle'){res=null;await draw()}
+  else if(was!==st.phase&&tab!=='linux')await draw();else refresh();
+  if(tab==='linux'&&lin){const o=lin;lin=await api('linux');if(o.version!==lin.version||o.phase!==lin.phase)await draw();else linuxLive()}
+}finally{polling=false}}
+$('#fgo').onclick=confirmClean;$('#rescan').onclick=scan;$('#drive').onchange=scan;
+const dark=matchMedia('(prefers-color-scheme:dark)'),theme=()=>api('theme',dark.matches?'dark':'light');dark.onchange=theme;
+(async()=>{theme();const d=await api('drives');st=await api('status');$('#drive').append(...d.map(x=>h('option',{value:x},x.replace('\\',''))));$('#drive').value=st.drive;$('#drive').hidden=d.length<2;await draw();setInterval(()=>poll(),400)})();
+</script></body></html>
