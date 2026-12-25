@@ -79,7 +79,7 @@ Headroom sends nothing anywhere unless you add your own Claude API key and ask f
 - [User guide](docs/guide.md): every page, Linux, notifications, AI, privacy, questions and limits
 - [Development](docs/development.md): building, testing and adding cleanup rules
 
-Found a bug or a cache that Headroom misses? [Open an issue](https://github.com/Dean86/headroom/issues). Check screenshots for private folder names first.
+Found a bug or a cache that Headroom misses? [Open an issue](https://github.com/Dean86/headroom/issues). Check screenshots for private folder names first. To suggest a change, read [how to contribute](CONTRIBUTING.md).
 
 ## License
 
