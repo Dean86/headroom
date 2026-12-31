@@ -15,6 +15,7 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	"unsafe"
 
 	"golang.org/x/sys/windows"
 )
@@ -50,6 +51,7 @@ type DiskNote struct {
 
 type Watch struct {
 	On        bool                `json:"on"`
+	Asked     bool                `json:"asked"` // on or off was the user's own choice
 	LastCheck int64               `json:"lastCheck"`
 	LastScan  int64               `json:"lastScan"`
 	LastTold  int64               `json:"lastTold"`
@@ -290,7 +292,7 @@ func linuxUsed(ctx context.Context, name string) (int64, error) {
 // The watcher runs until sign-out. Headroom doesn't add itself to what starts
 // with Windows: antivirus tools rightly distrust unsigned programs that do.
 func setWatch(on bool) error {
-	if err := editWatch(func(w *Watch) { w.On = on; w.Snooze = 0 }); err != nil {
+	if err := editWatch(func(w *Watch) { w.On, w.Asked, w.Snooze = on, true, 0 }); err != nil {
 		return err
 	}
 	if !on {
@@ -306,6 +308,27 @@ func resumeWatch() {
 		_ = launch("--watch")
 	}
 }
+
+// watchOnClose runs after the window closed. Someone who never chose is asked
+// once whether to keep watching from the tray; the answer is remembered.
+func watchOnClose() {
+	if w := readWatch(); w.On || w.Asked {
+		resumeWatch()
+		return
+	}
+	yes := make(chan bool)
+	go func() { // on its own thread, where the closed window's quit message can't end it
+		runtime.LockOSThread()
+		defer runtime.UnlockOSThread()
+		r, _, _ := user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(utf16(watchQuestion))), uintptr(unsafe.Pointer(utf16("Headroom"))), 0x4|0x20|0x10000)
+		yes <- r == 6
+	}()
+	_ = setWatch(<-yes)
+}
+
+const watchQuestion = "Keep an eye on your disk while Headroom is closed?\n\n" +
+	"An icon near the clock tells you when space runs low or something needs attention. It never deletes anything, and it stays until you sign out or restart.\n\n" +
+	"You can change this later on the System page."
 
 func launch(args ...string) error {
 	exe, err := os.Executable()

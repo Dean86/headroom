@@ -95,7 +95,7 @@ The file usually stays somewhat larger than what is inside. That is normal.
 
 ![The setting on the System page](images/watch.png)
 
-Turn this on under **System** to get an icon near the clock. Windows may hide it behind the **^** arrow. You are told when:
+The first time you close Headroom, it asks whether to keep watching from an icon near the clock. You can change your answer under **System**. Windows may hide it behind the **^** arrow. You are told when:
 
 - space is running low, or will run out within a week
 - something grew much more than usual

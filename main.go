@@ -546,4 +546,5 @@ func main() {
 	resumeWatch()
 	w.SetHtml(fullPage())
 	w.Run()
+	watchOnClose()
 }
