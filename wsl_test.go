@@ -46,6 +46,23 @@ func TestLinuxCleanTakesOnlyWhatTheScanFound(t *testing.T) {
 	}
 }
 
+func TestLinuxPrefsAreRemembered(t *testing.T) {
+	t.Setenv("USERPROFILE", tmp(t))
+	if p := readLinuxPrefs(); p.Skip || p.Name != "" {
+		t.Fatalf("the scan should look inside Linux at first: %+v", p)
+	}
+	x := &Linux{}
+	if _, err := x.call("linuxSet", `{"skip":true,"name":"Debian"}`); err != nil {
+		t.Fatal(err)
+	}
+	if p := readLinuxPrefs(); !p.Skip || p.Name != "Debian" {
+		t.Fatalf("%+v", p)
+	}
+	if _, err := x.call("linuxSet", "nonsense"); err == nil || !readLinuxPrefs().Skip {
+		t.Fatal("a broken setting was saved")
+	}
+}
+
 // The whole path on a throwaway distribution. HEADROOM_TEST_DISTRO names one
 // made for this; its files are deleted and it is stopped.
 func TestRealLinux(t *testing.T) {

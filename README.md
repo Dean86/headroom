@@ -48,7 +48,7 @@ Every folder is drawn by size. Orange shows what can be cleared.
 ![The Explore page shows folders as blocks](docs/images/explore.png)
 
 ### Clean and shrink Linux inside Windows (WSL 2)
-If you use Linux through WSL, all its files sit on your Windows drive in one big disk file. Deleting files inside Linux doesn't give the space back to Windows by itself. Headroom clears caches inside Linux, then shrinks the Linux or Docker disk file.
+If you use Linux through WSL, all its files sit on your Windows drive in one big disk file. Deleting files inside Linux doesn't give the space back to Windows by itself. The same scan looks inside Linux too, unless you switch that off. Headroom clears caches there, then offers to shrink the Linux or Docker disk file.
 
 ![Suggestions for what to clear inside Linux](docs/images/linux-suggestions.png)
 

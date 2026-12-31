@@ -58,6 +58,7 @@ type LinuxFile struct {
 // Look is what a scan inside one distribution found.
 type Look struct {
 	Name     string      `json:"name"`
+	At       int64       `json:"at"` // when it finished
 	Home     string      `json:"home"`
 	Used     int64       `json:"used"`
 	Items    []LinuxItem `json:"items"`
@@ -73,8 +74,35 @@ type LinuxDone struct {
 	Kept  int64  `json:"kept"` // things left because they were in use or changed
 }
 
+// LinuxPrefs is what the main scan does about Linux.
+type LinuxPrefs struct {
+	Skip bool   `json:"skip"`
+	Name string `json:"name"` // which one, when there are several
+}
+
+func linuxFile() string { return filepath.Join(dataDir(), "linux.json") }
+
+func readLinuxPrefs() LinuxPrefs {
+	var p LinuxPrefs
+	b, _ := os.ReadFile(linuxFile())
+	if json.Unmarshal(b, &p) != nil {
+		return LinuxPrefs{}
+	}
+	return p
+}
+
+func saveLinuxPrefs(arg string) error {
+	var p LinuxPrefs
+	if err := json.Unmarshal([]byte(arg), &p); err != nil {
+		return err
+	}
+	b, _ := json.Marshal(p)
+	return os.WriteFile(linuxFile(), b, 0o600)
+}
+
 type Linux struct {
 	mu      sync.Mutex
+	job     string // the phase the latest job began with, to tell whose error it is
 	phase   string // "" | looking | cleaning | trimming | stopping | shrinking
 	name    string
 	working string
@@ -228,6 +256,7 @@ func lookInside(ctx context.Context, name string) (*Look, error) {
 	bySize := func(x []LinuxItem) { sort.Slice(x, func(i, j int) bool { return x[i].Size > x[j].Size }) }
 	bySize(l.Items)
 	bySize(l.Projects)
+	l.At = now()
 	sort.Slice(l.Files, func(i, j int) bool { return l.Files[i].Size > l.Files[j].Size })
 	l.Folders = telling(dirs, append(append([]LinuxItem{}, l.Items...), l.Projects...))
 	return l, nil
@@ -277,7 +306,7 @@ func (x *Linux) begin(phase, name string, job func(context.Context) error) error
 		return errors.New("Already working")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
-	x.phase, x.name, x.working, x.percent, x.err, x.last, x.cancel = phase, name, "", 0, "", nil, cancel
+	x.job, x.phase, x.name, x.working, x.percent, x.err, x.last, x.cancel = phase, phase, name, "", 0, "", nil, cancel
 	go func() {
 		err := job(ctx)
 		cancel()
@@ -437,14 +466,14 @@ func trim(ctx context.Context, name string) error {
 }
 
 func (x *Linux) state() any {
-	ds, notes := distros(), readWatch().Disks
+	ds, notes, prefs := distros(), readWatch().Disks, readLinuxPrefs()
 	for i := range ds {
 		ds[i].Slack = notes[ds[i].Name].Slack
 	}
 	x.mu.Lock()
 	defer x.mu.Unlock()
 	return map[string]any{"phase": x.phase, "name": x.name, "working": x.working, "percent": x.percent, "version": x.version,
-		"look": x.look, "last": x.last, "error": x.err, "distros": ds}
+		"look": x.look, "last": x.last, "error": x.err, "job": x.job, "distros": ds, "prefs": prefs}
 }
 
 func (x *Linux) stop() {
@@ -472,6 +501,8 @@ func (x *Linux) call(method, arg string) (any, error) {
 		return x.state(), nil
 	case "linuxLook":
 		return nil, x.startLook(arg)
+	case "linuxSet":
+		return nil, saveLinuxPrefs(arg)
 	case "linuxStop":
 		x.stop()
 		return nil, nil

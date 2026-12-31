@@ -10,6 +10,7 @@ Choose **Scan C:** first. The scale at the top is your whole disk, the needle is
 |---|---|---|
 | Safe to clear | Yes | Caches that programs make again by themselves |
 | Your choice | No | Each item says whether it downloads again or is gone for good |
+| Inside Linux | No | Only if you use WSL. Windows gets this space after you [shrink the Linux disk](#linux-wsl) |
 
 It looks for:
 
@@ -18,6 +19,12 @@ It looks for:
 - **Developer tools:** npm, Yarn, pip, uv, Go, Gradle and Cypress
 
 If an item says to close a program, close it and scan again.
+
+### Linux in the same scan
+
+If you use WSL, the start page has a switch, **Also look inside Linux**. It is on at first, and Headroom remembers your choice. Windows results don't wait for Linux: those fill in when they are ready.
+
+One **Free** button clears what you selected in both. The Linux amount is shown separately, because Windows can't use that space until the Linux disk is shrunk. Headroom offers that step when the cleanup is finished and never does it by itself.
 
 ### I need … GB free
 
@@ -60,7 +67,7 @@ There is no registry cleaner. Microsoft has warned that they can cause problems 
 
 ## Linux (WSL)
 
-Windows can run Linux inside it through WSL, the Windows Subsystem for Linux. Its files take space on your Windows drive, which is why Headroom looks there too. The page covers WSL 2 and Docker Desktop's disk, and is hidden if you have neither.
+Windows can run Linux inside it through WSL, the Windows Subsystem for Linux. Its files take space on your Windows drive, which is why Headroom looks there too. The main scan shows what can be cleared. Choose **See everything in Linux** on Clean up for the full page, which also lists large files and covers Docker Desktop's disk. It works with WSL 2.
 
 WSL keeps all Linux files in one big disk file. It grows when Linux needs space, but doesn't shrink when you delete things. Getting the space back takes two steps:
 
