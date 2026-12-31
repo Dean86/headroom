@@ -88,6 +88,8 @@ func TestSomeServicesAreNeverChanged(t *testing.T) {
 		{Starter{Name: "x", Path: `C:\a\b.exe`, Maker: "Example"}, false, false},
 		{Starter{Name: "x", Path: `C:\a\b.exe`, Maker: "Example"}, true, true},
 		{Starter{Name: "x", Path: `C:\a\b.exe`, Maker: "ESET, spol. s r.o."}, false, true},
+		{Starter{Name: "x", Path: win + `\System32\b.exe`, Maker: "Example"}, false, true},
+		{Starter{Name: "example-threatprotection-service", Path: `C:\a\b.exe`, Maker: "Example"}, false, true},
 		{Starter{Name: "x", Path: win + `\System32\DriverStore\n.exe`, Maker: "Example"}, false, true},
 		{Starter{Name: "Microsoft Defender Antivirus Service", Path: `C:\ProgramData\a.exe`, Maker: "Microsoft"}, false, true},
 	} {
@@ -145,6 +147,9 @@ func TestSpeedLooksAtThisPC(t *testing.T) {
 		t.Logf("%s | %s | %s | %d MB", x.Name, x.Maker, x.Fixed, x.Size>>20)
 	}
 	for _, x := range i.Programs {
+		if strings.Contains(x.Name, "ms-resource") {
+			t.Error("no readable name:", x.Name)
+		}
 		t.Logf("%s | %s | on %v | %d MB", x.Name, x.Maker, x.On, x.Size>>20)
 	}
 }

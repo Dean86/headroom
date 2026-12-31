@@ -54,7 +54,7 @@ Shows what starts with Windows and how much memory it uses right now.
 - **Services that run in the background:** open one to see what it does. **Start only when needed** stops it from starting with Windows, but programs can still start it. Windows asks for permission, and it works from the next restart. **Start with Windows again** undoes it.
 - **What else slows a PC:** memory, free space, time since the last restart, items on the desktop, and popular tips that don't help.
 
-Headroom never changes services that belong to Windows, security programs or drivers. Memory is the private memory of each program and its helpers, so the total can differ a little from Task Manager.
+Headroom never changes services that belong to Windows or sit in its folder, or those of security programs and drivers it recognises. Memory is the private memory of each program and its helpers, so the total can differ a little from Task Manager.
 
 Fewer startup programs mostly give you memory back. Windows itself won't start much faster.
 

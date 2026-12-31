@@ -221,7 +221,7 @@ func storeApps() []Starter {
 		name, _, _ := k.GetStringValue("DisplayName")
 		dir, _, _ := k.GetStringValue("PackageRootFolder")
 		k.Close()
-		if name = indirect(name); name == "" {
+		if name = indirect(full, p[0], name); name == "" {
 			name = p[0][strings.LastIndex(p[0], ".")+1:]
 		}
 		packs[strings.ToLower(p[0]+"_"+p[4])] = pack{name, dir}
@@ -261,16 +261,30 @@ func subkeys(path string) []string {
 }
 
 // indirect looks up a name that is stored as a reference to a resource.
-func indirect(s string) string {
+func indirect(full, pack, s string) string {
+	if key, ok := strings.CutPrefix(s, "ms-resource:"); ok {
+		switch {
+		case strings.HasPrefix(key, "//"):
+		case strings.HasPrefix(key, "/"):
+			s = "ms-resource://" + pack + key
+		default:
+			s = "ms-resource://" + pack + "/Resources/" + key
+		}
+		s = "@{" + full + "?" + s + "}"
+	}
 	if !strings.HasPrefix(s, "@") {
 		return s
 	}
-	var b [256]uint16
-	r, _, _ := windows.NewLazySystemDLL("shlwapi.dll").NewProc("SHLoadIndirectString").Call(uintptr(unsafe.Pointer(windows.StringToUTF16Ptr(s))), uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)), 0)
+	in, err := windows.UTF16PtrFromString(s)
+	if err != nil {
+		return ""
+	}
+	b := make([]uint16, 256)
+	r, _, _ := windows.NewLazySystemDLL("shlwapi.dll").NewProc("SHLoadIndirectString").Call(uintptr(unsafe.Pointer(in)), uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)), 0)
 	if r != 0 {
 		return ""
 	}
-	return windows.UTF16ToString(b[:])
+	return windows.UTF16ToString(b)
 }
 
 // commandExe finds the program in a command line, quoted or not.
@@ -456,6 +470,13 @@ type serviceConfig struct {
 	exe, what string
 }
 
+// buffer holds the most Windows returns about a service. It must be on the heap:
+// Windows crashes the program if the memory isn't aligned to 16 bytes, and a
+// buffer on Go's stack may not be.
+//
+//go:noinline
+func buffer() []byte { return make([]byte, 8192) }
+
 func readService(m windows.Handle, name string) (c serviceConfig, err error) {
 	n, err := windows.UTF16PtrFromString(name)
 	if err != nil {
@@ -466,14 +487,14 @@ func readService(m windows.Handle, name string) (c serviceConfig, err error) {
 		return
 	}
 	defer windows.CloseServiceHandle(h)
-	b := make([]byte, 8192) // the most Windows ever returns
+	b := buffer()
 	var need uint32
 	q := (*windows.QUERY_SERVICE_CONFIG)(unsafe.Pointer(&b[0]))
 	if err = windows.QueryServiceConfig(h, q, uint32(len(b)), &need); err != nil {
 		return
 	}
 	c.start, c.exe = q.StartType, commandExe(windows.UTF16PtrToString(q.BinaryPathName))
-	x := make([]byte, 8192)
+	x := buffer()
 	more := func(level uint32) bool {
 		clear(x)
 		return windows.QueryServiceConfig2(h, level, &x[0], uint32(len(x)), &need) == nil
@@ -517,11 +538,13 @@ func leaveOn(s Starter, protected bool) string {
 	}
 	switch {
 	case protected, has(s.Path, `\windows defender`),
-		has(s.Name, "antivirus", "anti-virus", "antimalware", "firewall", "defender", "endpoint"),
-		has(s.Maker, "bitdefender", "kaspersky", "eset", "avast", "avg ", "avira", "norton", "symantec", "gen digital", "mcafee", "sophos", "malwarebytes", "trend micro", "f-secure", "withsecure", "crowdstrike", "sentinelone", "panda", "webroot", "g data", "acronis"):
+		has(s.Name, "antivirus", "anti-virus", "antimalware", "firewall", "defender", "endpoint", "threat protection", "threatprotection", "sure click", "sure sense", "wolf security"),
+		has(s.Name+"|"+s.Maker+"|"+s.Path, "bitdefender", "kaspersky", "eset", "avast", `\avg`, "avg ", "avira", "norton", "symantec", "mcafee", "sophos", "malwarebytes", "trend micro", "f-secure", "withsecure", "crowdstrike", "sentinelone", "panda security", "webroot", "g data", "acronis"):
 		return "Protects your PC, leave it on"
-	case inWindows(s.Path), has(s.Maker, "nvidia", "advanced micro devices", "intel", "realtek", "synaptics", "elan micro", "qualcomm", "mediatek", "broadcom", "conexant"):
+	case has(s.Path, `\driverstore\`, `\system32\drivers\`), has(s.Maker, "nvidia", "advanced micro devices", "intel", "realtek", "synaptics", "elan micro", "qualcomm", "mediatek", "broadcom", "conexant"):
 		return "Part of a driver, leave it on"
+	case inWindows(s.Path):
+		return "Installed in the Windows folder, leave it on"
 	}
 	return ""
 }
