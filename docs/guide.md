@@ -1,6 +1,6 @@
 # Headroom user guide
 
-[Clean up](#clean-up) · [What grew](#what-grew) · [Explore](#explore) · [Projects](#projects) · [Linux (WSL)](#linux-wsl) · [System](#system) · [Notifications](#keep-an-eye-on-my-disk) · [AI](#ai-suggestions-and-explanations) · [Privacy](#privacy) · [Questions](#questions) · [Limits](#limits)
+[Clean up](#clean-up) · [What grew](#what-grew) · [Explore](#explore) · [Projects](#projects) · [Fix](#fix) · [Linux (WSL)](#linux-wsl) · [System](#system) · [Notifications](#keep-an-eye-on-my-disk) · [AI](#ai-suggestions-and-explanations) · [Privacy](#privacy) · [Questions](#questions) · [Limits](#limits)
 
 ## Clean up
 
@@ -38,6 +38,25 @@ Personal files can be opened in File Explorer, but not deleted from Headroom.
 ## Projects
 
 Lists folders that build tools can make again: `node_modules`, `.next`, `target` from Rust and Maven, and Python environments. Each shows when the project last changed, so you can clear the ones you no longer work on. Reinstall or rebuild to get them back.
+
+## Fix
+
+Pick what is wrong. Headroom starts the repair tool that Windows already has for it. No scan is needed, and nothing runs until you press a button.
+
+| Problem | What it runs |
+|---|---|
+| Windows crashes, freezes or parts of it don't work | `DISM /RestoreHealth`, then `sfc /scannow` |
+| Damaged files or disk errors | `chkdsk /scan`, and `chkdsk /spotfix` if errors are left |
+| Some websites don't open | `ipconfig /flushdns` |
+| The internet doesn't work at all | `netsh winsock reset`, `netsh int ip reset` and `ipconfig /flushdns` |
+| Microsoft Store doesn't open or download | `wsreset` |
+| Anything else | Opens the right page in Windows Settings |
+
+Repairs that need administrator rights ask first and run in a window that stays open, so you can read the result. Resetting the network clears a fixed IP address set by hand, may affect a VPN, and needs a restart.
+
+If Windows is waiting for a restart, the page says so. Restart before you try a repair.
+
+There is no registry cleaner. Microsoft has warned that they can cause problems serious enough to need a reinstall.
 
 ## Linux (WSL)
 

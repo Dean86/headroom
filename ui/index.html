@@ -84,7 +84,7 @@ const days=t=>Math.floor((Date.now()/1000-t)/86400);
 const ago=t=>{if(!t)return'at an unknown time';const d=days(t);return d<1?'today':d===1?'yesterday':d<60?d+' days ago':d<730?Math.round(d/30.4)+' months ago':Math.round(d/365)+' years ago'};
 const api=(m,a='')=>window.native(m,a);
 
-const ICON={gauge:'M5 19a9.5 9.5 0 1 1 14 0M12 13l4-5',compass:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M15.5 8.5l-2 5-5 2 2-5z',folder:'M3 6h6l2 2h10v11H3z',laptop:'M5 5h14v10H5zM2 19h20',clock:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',stack:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',box:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',film:'M4 5h16v14H4zM8 5v14M16 5v14M4 12h16',alert:'M12 4l9 16H3zM12 10v4M12 17v.1',chat:'M4 5h16v11H9l-5 4z',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',disk:'M4 5h16v14H4zM4 14h16M16 16.5h1',phone:'M7 3h10v18H7zM11 18h2',moon:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z',win:'M4 5h16v14H4zM4 9h16',trend:'M4 20h16M5 15l5-5 3 3 6-7M14.5 6H19v4.5',eye:'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5'};
+const ICON={wrench:'M20 7.5a5 5 0 0 1-6.6 5.3L7 19.2a2 2 0 0 1-2.9-2.9l6.4-6.4A5 5 0 0 1 16.5 4l-3 3 .6 2.9 2.9.6z',gauge:'M5 19a9.5 9.5 0 1 1 14 0M12 13l4-5',compass:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M15.5 8.5l-2 5-5 2 2-5z',folder:'M3 6h6l2 2h10v11H3z',laptop:'M5 5h14v10H5zM2 19h20',clock:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',stack:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',box:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',film:'M4 5h16v14H4zM8 5v14M16 5v14M4 12h16',alert:'M12 4l9 16H3zM12 10v4M12 17v.1',chat:'M4 5h16v11H9l-5 4z',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',disk:'M4 5h16v14H4zM4 14h16M16 16.5h1',phone:'M7 3h10v18H7zM11 18h2',moon:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z',win:'M4 5h16v14H4zM4 9h16',trend:'M4 20h16M5 15l5-5 3 3 6-7M14.5 6H19v4.5',eye:'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5'};
 const LOOK={temp:['clock','Unchanged for three days'],crash:['alert','Saved when programs crashed'],chrome:['globe','History, passwords and logins stay'],edge:['globe','History, passwords and logins stay'],vscode:['code','Your settings and extensions stay'],cursor:['code','Your settings and chats stay'],discord:['chat','Saved images and media'],yarn:['box','JavaScript packages'],npm:['box','JavaScript packages'],pip:['box','Python packages'],uv:['box','Python packages'],gobuild:['box','Compiled Go packages'],gomod:['box','Downloaded Go modules'],gradle:['box','Android and Java build files'],cypress:['box','Browser test versions'],chromeai:['globe','Used by Chrome’s writing features'],capcut:['film','The newest version stays'],bin:['bin','Files you deleted earlier'],
 wsl:['disk','Clear and shrink it on the Linux (WSL) page'],docker:['disk','Clean it from Docker Desktop, then shrink it on the Linux (WSL) page'],avd:['phone','Delete unused ones in Android Studio'],hiber:['moon','Change it on the System page'],page:['win','Windows manages this itself'],winsxs:['win','Microsoft’s own cleanup can shrink it'],installer:['win','Needed to update and uninstall programs']};
 const icon=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',ICON[n]);s.append(p);return s};
@@ -137,12 +137,12 @@ function vWhy(){
 function ask(kids,yes,fn){const d=$('#dlg');d.replaceChildren(...kids,h('div',{class:'acts',style:'margin-top:20px'},h('button',{class:'main',onclick:()=>{d.close();fn()}},yes),h('button',{autofocus:'',onclick:()=>d.close()},'Cancel')));d.showModal()}
 
 
-const ADMIN={hiberReduced:'Hibernate disappears from the power menu. Fast startup keeps working.',hiberOff:'Hibernate and fast startup stop working. If the battery runs out during sleep, unsaved work is lost.',hiberFull:'The hibernation file returns and takes up space again.',dism:'This can take many minutes. Leave the window open until it says the operation completed.'};
+const ADMIN={hiberReduced:'Hibernate disappears from the power menu. Fast startup keeps working.',hiberOff:'Hibernate and fast startup stop working. If the battery runs out during sleep, unsaved work is lost.',hiberFull:'The hibernation file returns and takes up space again.',dism:'This can take many minutes. Leave the window open until it says the operation completed.',repairWindows:'This often takes half an hour or more and needs the internet. You can keep working, but don’t close the window until both checks reach 100%.',checkDisk:'Windows checks the disk while you keep working, and may repair small errors straight away.',fixDisk:'Back up what matters first. Windows may ask to do this at the next restart: type Y and press Enter, then restart when it suits you.',resetNetwork:'Save your work first, because connections can drop. A fixed IP address set by hand is cleared, and a VPN may need to be set up again. Restart the PC afterwards.'};
 function confirmAdmin(id,t){ask([h('h2',{},t+'?'),h('p',{},ADMIN[id]),h('p',{class:'soft'},'Windows will ask for permission.')],t,async()=>{try{await api('admin',id)}catch(e){say(e)}})}
 
 
 let st={phase:'idle'},res=null,ai={},tab='clean',picks=new Set(),shown=-1,where='',notice='',openRow='',done=false,sel=null,grow=null,since='',goal=0,lin=null,linAt=-1;const lx=new Set(),bag=i=>i.startsWith('lx-')?lx:picks;
-const NAV={clean:['Clean up','gauge'],grew:['What grew','trend'],explore:['Explore','compass'],projects:['Projects','folder'],linux:['Linux (WSL)','disk'],system:['System','laptop']},GB=2**30;
+const NAV={clean:['Clean up','gauge'],grew:['What grew','trend'],explore:['Explore','compass'],projects:['Projects','folder'],fix:['Fix','wrench'],linux:['Linux (WSL)','disk'],system:['System','laptop']},GB=2**30;
 const fold=(t,v,...b)=>h('details',{},h('summary',{},t,v?h('span',{class:'num'},v):null),h('div',{},b));
 
 // The scale: ticks for the whole disk, a needle at what is used, a wash for
@@ -397,6 +397,23 @@ async function vSystem(){
    h('div',{class:'card'},h('h2',{},'Past cleanups'),hist.length?hist.map(r=>fold(new Date(r.at*1000).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),size(r.freed),h('p',{},r.outcomes.map(o=>o.name+(o.error?' (not cleaned)':'')).join(', ')))):h('p',{class:'soft',style:'padding:12px 0'},'None yet. Each cleanup is listed here with the space it actually freed.')),
    h('div',{class:'card'},h('h2',{},'What works, and what doesn’t'),vWhy()))];
 }
+let told='';
+const task=(id,t,ok)=>h('button',{onclick:async e=>{const b=e.target;b.disabled=true;try{await api('task',id);told=id+'|'+ok;await draw()}catch(x){say(x)}}},t);
+async function vFix(){
+  const wait=await api('restartPending'),b=(l,t)=>h('button',{onclick:()=>api('open',l)},t),a=(...x)=>h('div',{class:'acts'},x),note=id=>told.startsWith(id+'|')&&h('p',{role:'status'},told.split('|')[1]),soft=t=>h('p',{class:'soft'},t),shows='Windows asks for permission, then a window shows the result.';
+  return[h('div',{class:'wide'},h('h1',{},'Fix'),h('p',{class:'soft'},'Pick what is wrong. These are Windows’ own repair tools, and nothing runs until you press a button.'),
+   wait&&h('div',{class:'card'},h('h2',{},'Restart first'),h('p',{style:'padding:12px 0'},'Windows is waiting for a restart to finish an update. That alone may solve the problem, and repairs can fail until it is done.')),
+   h('div',{class:'card'},h('h2',{},'What is wrong?'),
+    fold('Windows crashes, freezes or parts of it don’t work','',h('p',{},'Checks Windows’ own files and replaces damaged ones with good copies from Microsoft. Your files and programs are not touched.'),a(admin('repairWindows','Repair Windows files')),soft(shows),open('sfc','Microsoft on repairing system files')),
+    fold('Files are damaged or the disk reports errors','',h('p',{},'Check the disk first. Use the second button only if the check says there are errors left to fix. If errors keep coming back, the disk may be failing, so copy your files somewhere else.'),a(admin('checkDisk','Check the disk'),admin('fixDisk','Fix the errors it found')),soft(shows),open('chkdsk','Microsoft on checking disks')),
+    fold('Some websites don’t open','',h('p',{},'Clears the saved list of website addresses. Windows builds it again as you browse.'),a(task('flushDNS','Clear saved addresses','Cleared. Try the website again.')),note('flushDNS')),
+    fold('The internet doesn’t work at all','',h('p',{},'Restart your router first. If other devices work and this PC doesn’t, reset its network settings.'),a(admin('resetNetwork','Reset network settings')),soft(shows),open('network','Microsoft on connection problems')),
+    fold('Microsoft Store doesn’t open or download','',h('p',{},'Clears the Store’s cache. Your apps and account stay. An empty window appears for a moment, then the Store opens.'),a(task('storeCache','Reset the Store cache','Started. The Store opens when it is done.')),note('storeCache'),open('store','Microsoft on Store problems')),
+    fold('Sound, printer, Bluetooth or updates','',h('p',{},'Windows has a separate troubleshooter for each of these.'),a(b('troubleshoot','Open troubleshooters'),b('update','Open Windows Update'))),
+    fold('A program misbehaves or you no longer need it','',h('p',{},'Some programs have a Repair option under Modify or Advanced options. You can also uninstall them there.'),a(b('apps','Open installed apps'))),
+    fold('Nothing helped','',h('p',{},'Recent versions of Windows 11 can reinstall themselves and keep your files, programs and settings. Look for “Fix problems using Windows Update”, and back up first. “Reset this PC” is different: it removes your programs.'),a(b('recovery','Open recovery settings')),open('reinstall','Microsoft on reinstalling Windows'))),
+   h('div',{class:'card'},h('h2',{},'Why there is no registry cleaner'),h('p',{style:'padding:12px 0 8px'},'Microsoft has warned that registry cleaners can cause problems serious enough to need a reinstall.'),h('div',{style:'border:0;padding-bottom:14px'},open('registry','Microsoft’s warning, as reported by Softpedia'))))];
+}
 let turn=0;
 async function draw(){
   const me=++turn,t=tab,m=$('#view'),y=m.scrollTop,opened=[...m.querySelectorAll('.card>details')].map(d=>d.open);
@@ -404,6 +421,7 @@ async function draw(){
   try{
     if(t==='clean'||t==='linux')ai=await api('ai');
     if(t==='system')v=await vSystem();
+    else if(t==='fix')v=await vFix();
     else if(t==='linux')v=await vLinux();
     else if(busy())v=t==='clean'?[vBusy()]:[h('div',{class:'start'},h('h1',{},'Still working'),h('p',{class:'soft'},'This page fills in when the scan or cleanup finishes.'))];
     else if(!res)v=[vStart()];
@@ -413,9 +431,9 @@ async function draw(){
   if(!busy())try{const f=(await api('watch')).finding;if(f&&f.page===t)v=[vAlert(f),...v.flat(9)]}catch{}
   if(me!==turn)return;
   if(notice){v=[h('p',{class:'bad',role:'alert',style:'margin-bottom:14px'},notice),...v];notice=''}
-  m.replaceChildren(...v.flat(9).filter(Boolean));if(t==='system'&&m.dataset.tab===t)m.querySelectorAll('.card>details').forEach((d,i)=>d.open=!!opened[i]);m.dataset.tab=t;m.scrollTop=y;refresh();vPanel();
+  m.replaceChildren(...v.flat(9).filter(Boolean));if((t==='system'||t==='fix')&&m.dataset.tab===t)m.querySelectorAll('.card>details').forEach((d,i)=>d.open=!!opened[i]);m.dataset.tab=t;m.scrollTop=y;refresh();vPanel();
 }
-function go(t){if(t!=='clean')done=false;tab=t;$('#view').scrollTop=0;return draw()}
+function go(t){told='';if(t!=='clean')done=false;tab=t;$('#view').scrollTop=0;return draw()}
 async function scan(){try{await api('scan',$('#drive').value||st.drive);res=null;where='';sel=null;grow=null;since='';shown=-1;done=false;picks.clear();tab='clean';await poll(true)}catch(e){say(e)}}
 function confirmClean(){const p=picked(),perm=p.some(x=>x.tier==='choice');
   ask([h('h2',{},`Free about ${size(pickedSize())}?`),h('ul',{},p.map(x=>h('li',{},(x.name||x.path)+', '+size(x.size)))),h('p',{},'These are deleted permanently, not moved to the Recycle Bin.'),perm&&h('p',{class:'warn'},'Gone for good: '+p.filter(x=>x.tier==='choice').map(x=>x.name).join(', ')+'.'),p.some(x=>x.project)&&h('p',{class:'warn'},'Stop dev servers running in these projects first.')].filter(Boolean),`Free ${size(pickedSize())}`,async()=>{try{await api('clean',JSON.stringify([...picks]));tab='clean';await poll(true)}catch(e){say(e)}})}

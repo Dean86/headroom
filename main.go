@@ -467,6 +467,10 @@ func (a *App) call(method, arg string) (any, error) {
 		return systemInfo(), nil
 	case "history":
 		return history(), nil
+	case "restartPending":
+		return restartPending(), nil
+	case "task":
+		return nil, userTask(arg)
 	case "admin":
 		return nil, adminTask(arg)
 	case "open":

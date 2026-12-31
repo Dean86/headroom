@@ -221,22 +221,71 @@ var adminTasks = map[string]string{
 	"hiberReduced": `powercfg.exe /hibernate /type reduced`,
 	"hiberOff":     `powercfg.exe /hibernate off`,
 	"hiberFull":    `powercfg.exe /hibernate on & powercfg.exe /hibernate /type full`,
+
+	// Repairs, in the order Microsoft gives them.
+	"repairWindows": `Dism.exe /Online /Cleanup-Image /RestoreHealth & sfc.exe /scannow`,
+	"checkDisk":     `chkdsk.exe %SystemDrive% /scan`,
+	"fixDisk":       `chkdsk.exe %SystemDrive% /spotfix`,
+	"resetNetwork":  `netsh.exe winsock reset & netsh.exe int ip reset & ipconfig.exe /flushdns`,
+}
+
+// userTasks are fixed commands that need no administrator rights.
+var userTasks = map[string][]string{
+	"flushDNS":   {"ipconfig.exe", "/flushdns"},
+	"storeCache": {"wsreset.exe"},
+}
+
+func userTask(id string) error {
+	t, ok := userTasks[id]
+	if !ok {
+		return errors.New("unknown task")
+	}
+	c := exec.Command(sys32(t[0]), t[1:]...)
+	if id == "storeCache" { // it opens the Store when done, so don't wait
+		return c.Start()
+	}
+	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	if c.Run() != nil {
+		return errors.New("Windows could not do this")
+	}
+	return nil
+}
+
+// restartPending reports whether Windows waits for a restart to finish an
+// update. Repairs often fail until then.
+func restartPending() bool {
+	for _, p := range []string{`WindowsUpdate\Auto Update\RebootRequired`, `Component Based Servicing\RebootPending`} {
+		k, err := registry.OpenKey(registry.LOCAL_MACHINE, `Software\Microsoft\Windows\CurrentVersion\`+p, registry.QUERY_VALUE|registry.WOW64_64KEY)
+		if err == nil {
+			k.Close()
+			return true
+		}
+	}
+	return false
 }
 
 var links = map[string]string{
-	"key":         "https://platform.claude.com/settings/keys",
-	"startup":     "ms-settings:startupapps",
-	"apps":        "ms-settings:appsfeatures",
-	"storage":     "ms-settings:storagesense",
-	"aging":       "https://arxiv.org/abs/2401.08858",
-	"cvss":        "https://www.usenix.org/system/files/fast24-jiao.pdf",
-	"winsxs":      "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder?view=windows-11",
-	"installer":   "https://learn.microsoft.com/en-us/troubleshoot/windows-client/application-management/missing-windows-installer-cache",
-	"wsl":         "https://learn.microsoft.com/en-us/windows/wsl/disk-space",
-	"wslissue":    "https://github.com/microsoft/WSL/issues/4699",
-	"power":       "https://learn.microsoft.com/en-us/windows/win32/power/system-power-states",
-	"registry":    "https://news.softpedia.com/news/are-registry-cleaners-still-needed-on-windows-10-microsoft-says-they-re-not-498103.shtml",
-	"storagedocs": "https://learn.microsoft.com/en-us/windows/configuration/storage/storage-sense",
+	"key":          "https://platform.claude.com/settings/keys",
+	"startup":      "ms-settings:startupapps",
+	"apps":         "ms-settings:appsfeatures",
+	"storage":      "ms-settings:storagesense",
+	"troubleshoot": "ms-settings:troubleshoot",
+	"update":       "ms-settings:windowsupdate",
+	"recovery":     "ms-settings:recovery",
+	"sfc":          "https://support.microsoft.com/en-us/topic/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files-79aa86cb-ca52-166a-92a3-966e85d4094e",
+	"chkdsk":       "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk",
+	"network":      "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/fix-wi-fi-connection-issues-in-windows",
+	"store":        "https://support.microsoft.com/en-us/accounts-billing/microsoft-store-doesn-t-open",
+	"reinstall":    "https://support.microsoft.com/en-us/windows/deployment/install-upgrade/fix-issues-by-reinstalling-the-current-version-of-windows",
+	"aging":        "https://arxiv.org/abs/2401.08858",
+	"cvss":         "https://www.usenix.org/system/files/fast24-jiao.pdf",
+	"winsxs":       "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder?view=windows-11",
+	"installer":    "https://learn.microsoft.com/en-us/troubleshoot/windows-client/application-management/missing-windows-installer-cache",
+	"wsl":          "https://learn.microsoft.com/en-us/windows/wsl/disk-space",
+	"wslissue":     "https://github.com/microsoft/WSL/issues/4699",
+	"power":        "https://learn.microsoft.com/en-us/windows/win32/power/system-power-states",
+	"registry":     "https://news.softpedia.com/news/are-registry-cleaners-still-needed-on-windows-10-microsoft-says-they-re-not-498103.shtml",
+	"storagedocs":  "https://learn.microsoft.com/en-us/windows/configuration/storage/storage-sense",
 }
 
 func shellOpen(verb, file, args string) error {

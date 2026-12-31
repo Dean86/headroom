@@ -52,6 +52,9 @@ If you use Linux through WSL, all its files sit on your Windows drive in one big
 
 ![Suggestions for what to clear inside Linux](docs/images/linux-suggestions.png)
 
+### Fix common Windows problems
+Pick what is wrong, such as crashes, disk errors, no internet or a broken Microsoft Store, and Headroom runs Windows' own repair tool for it. There is no registry cleaner, on purpose.
+
 ### Keep an eye on the disk
 Switch on an icon near the clock and get a notification when space runs low or something grows unusually. It is off by default and never deletes anything.
 
