@@ -63,7 +63,8 @@ func TestMemoryIsCountedOnce(t *testing.T) {
 	programs := []Starter{{folder: `c:\apps\steam`}, {folder: `c:\apps`}, {folder: ""}}
 	services := []Starter{{pid: 4}, {pid: 4}, {}}
 	addMemory(programs, services, ps)
-	if programs[0].Size != 19 || !programs[0].Running || programs[1].Size != 64+4 || programs[2].Running {
+	if programs[0].Size != 19 || !programs[0].Running || programs[1].Size != 64 || // a game is not part of the launcher
+		programs[2].Running {
 		t.Errorf("%+v", programs)
 	}
 	if services[0].Size != 8 || services[1].Size != 0 || services[2].Size != 0 {

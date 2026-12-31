@@ -336,7 +336,7 @@ func linkTarget(b []byte) string {
 	if flags&2 == 0 || u32(at+8)&1 == 0 { // no location, or not on a local disk
 		return ""
 	}
-	if u32(at+4) >= 0x24 && u32(at+28) != 0 {
+	if u32(at+4) >= 0x24 && u32(at+28) >= 0x24 {
 		var w []uint16
 		for i := at + u32(at+28); i+1 < len(b); i += 2 {
 			c := binary.LittleEndian.Uint16(b[i:])
@@ -348,7 +348,7 @@ func linkTarget(b []byte) string {
 		return windows.UTF16ToString(w)
 	}
 	i := at + u32(at+16)
-	if i >= len(b) {
+	if u32(at+16) < 0x1C || i >= len(b) { // cut off or damaged
 		return ""
 	}
 	s := b[i:]
