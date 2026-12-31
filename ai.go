@@ -57,7 +57,7 @@ type AI struct {
 	seq    int // a newer job replaces an older one
 	job    *aiJob
 	cache  map[string]*aiJob
-	advice map[string]*aiJob      // finished suggestions: windows, linux
+	advice map[string]*aiJob      // finished suggestions: windows, linux, speed
 	target string                 // Credential Manager entry
 	opts   []option.RequestOption // extra client options, for tests
 }

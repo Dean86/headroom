@@ -72,6 +72,7 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--face);co
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .tip{display:grid;grid-template-columns:minmax(0,1fr) auto 78px;gap:14px;align-items:center;padding:12px 0}.tip p{margin-top:2px}.tag{font-size:12.5px;color:var(--soft)}.tag.clear{color:var(--text-go);font-weight:600}
 .alert{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-left:3px solid var(--go);padding:14px 18px;margin:0 0 24px}.alert>*+*{border:0}.alert p{margin-top:2px}
+.card>.head{border:0}.head h2{padding:14px 0 11px}.pad{padding:12px 0}.card summary.item{padding:10px 0;align-items:center}.card .item>span:first-child{color:var(--ink);font-weight:500;flex:1;min-width:0;overflow-wrap:anywhere}.item small,.item .num{font-weight:400;color:var(--soft)}.card summary.item::after{margin:-4px 4px 0 6px}.card details[open] summary.item::after{margin:4px 4px 0 6px}
 </style></head><body>
 <nav id="nav" aria-label="Pages"></nav>
 <div class="page"><header id="top"><div class="between"><div><h1 id="headline">Headroom</h1><p class="soft" id="sub"></p></div><div class="acts"><select id="drive" aria-label="Drive"></select><button id="rescan" hidden>Scan again</button></div></div><svg id="scale" role="img"></svg></header>
@@ -86,7 +87,7 @@ const days=t=>Math.floor((Date.now()/1000-t)/86400);
 const ago=t=>{if(!t)return'at an unknown time';const d=days(t);return d<1?'today':d===1?'yesterday':d<60?d+' days ago':d<730?Math.round(d/30.4)+' months ago':Math.round(d/365)+' years ago'};
 const api=(m,a='')=>window.native(m,a);
 
-const ICON={wrench:'M20 7.5a5 5 0 0 1-6.6 5.3L7 19.2a2 2 0 0 1-2.9-2.9l6.4-6.4A5 5 0 0 1 16.5 4l-3 3 .6 2.9 2.9.6z',gauge:'M5 19a9.5 9.5 0 1 1 14 0M12 13l4-5',compass:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M15.5 8.5l-2 5-5 2 2-5z',folder:'M3 6h6l2 2h10v11H3z',laptop:'M5 5h14v10H5zM2 19h20',clock:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',stack:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',box:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',film:'M4 5h16v14H4zM8 5v14M16 5v14M4 12h16',alert:'M12 4l9 16H3zM12 10v4M12 17v.1',chat:'M4 5h16v11H9l-5 4z',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',disk:'M4 5h16v14H4zM4 14h16M16 16.5h1',phone:'M7 3h10v18H7zM11 18h2',moon:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z',win:'M4 5h16v14H4zM4 9h16',trend:'M4 20h16M5 15l5-5 3 3 6-7M14.5 6H19v4.5',eye:'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5'};
+const ICON={bolt:'M13 3L5 14h6l-1 7 8-11h-6z',wrench:'M20 7.5a5 5 0 0 1-6.6 5.3L7 19.2a2 2 0 0 1-2.9-2.9l6.4-6.4A5 5 0 0 1 16.5 4l-3 3 .6 2.9 2.9.6z',gauge:'M5 19a9.5 9.5 0 1 1 14 0M12 13l4-5',compass:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M15.5 8.5l-2 5-5 2 2-5z',folder:'M3 6h6l2 2h10v11H3z',laptop:'M5 5h14v10H5zM2 19h20',clock:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',stack:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',box:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',film:'M4 5h16v14H4zM8 5v14M16 5v14M4 12h16',alert:'M12 4l9 16H3zM12 10v4M12 17v.1',chat:'M4 5h16v11H9l-5 4z',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',disk:'M4 5h16v14H4zM4 14h16M16 16.5h1',phone:'M7 3h10v18H7zM11 18h2',moon:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z',win:'M4 5h16v14H4zM4 9h16',trend:'M4 20h16M5 15l5-5 3 3 6-7M14.5 6H19v4.5',eye:'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5'};
 const LOOK={temp:['clock','Unchanged for three days'],crash:['alert','Saved when programs crashed'],chrome:['globe','History, passwords and logins stay'],edge:['globe','History, passwords and logins stay'],vscode:['code','Your settings and extensions stay'],cursor:['code','Your settings and chats stay'],discord:['chat','Saved images and media'],yarn:['box','JavaScript packages'],npm:['box','JavaScript packages'],pip:['box','Python packages'],uv:['box','Python packages'],gobuild:['box','Compiled Go packages'],gomod:['box','Downloaded Go modules'],gradle:['box','Android and Java build files'],cypress:['box','Browser test versions'],chromeai:['globe','Used by Chrome’s writing features'],capcut:['film','The newest version stays'],bin:['bin','Files you deleted earlier'],
 wsl:['disk','Clear and shrink it on the Linux page'],docker:['disk','Clean it from Docker Desktop, then shrink it on the Linux page'],avd:['phone','Delete unused ones in Android Studio'],hiber:['moon','Change it on the System page'],page:['win','Windows manages this itself'],winsxs:['win','Microsoft’s own cleanup can shrink it'],installer:['win','Needed to update and uninstall programs']};
 const icon=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',ICON[n]);s.append(p);return s};
@@ -132,7 +133,7 @@ function vWhy(){
    e('SSDs do internal cleaning too','SSDs move data around to make room for new writes, which adds wear and can slow them as they age. Researchers are still working on designs that handle this better. Free space with trim turned on gives the drive more room to work.',open('cvss','Jiao et al., FAST 2024')),
    e('Let Windows clean Windows','Microsoft provides a tool for the component store, and says the Installer cache should not be deleted. Headroom runs the first and never touches the second.',open('winsxs','Component store'),open('installer','Installer cache')),
    e('Compact Linux disks with care','Deleting files inside WSL doesn’t shrink its virtual disk. Compacting does. Headroom uses the same Windows operation as diskpart, and Windows refuses it while Linux is running. There are still reports of damaged disks, so back up anything that matters first. Headroom doesn’t use WSL’s “sparse” setting, which Microsoft put behind an “allow unsafe” switch.',open('wsl','Microsoft on WSL disk space'),open('wslissue','User reports')),
-   e('What Headroom leaves out on purpose','No registry cleaner: Microsoft has warned that they can cause problems serious enough to need a reinstall. No memory booster: Windows already manages memory. No SSD defragmenting, and no switching off Windows services.',open('registry','Microsoft’s warning, as reported by Softpedia'))];
+   e('What Headroom leaves out on purpose','No registry cleaner: Microsoft has warned that they can cause problems serious enough to need a reinstall. No memory booster: Windows already manages memory. No SSD defragmenting, and no switching off Windows’ own services.',open('registry','Microsoft’s warning, as reported by Softpedia'))];
 }
 
 
@@ -144,7 +145,7 @@ function confirmAdmin(id,t){ask([h('h2',{},t+'?'),h('p',{},ADMIN[id]),h('p',{cla
 
 
 let st={phase:'idle'},res=null,ai={},tab='clean',picks=new Set(),shown=-1,where='',notice='',openRow='',done=false,sel=null,grow=null,since='',goal=0,lin=null,linAt=-1,scanAt=0,ran={};const lx=new Set(),bag=i=>i.startsWith('lx-')?lx:picks;
-const NAV={clean:['Clean up','gauge'],grew:['What grew','trend'],explore:['Explore','compass'],projects:['Projects','folder'],fix:['Fix','wrench'],linux:['Linux (WSL)','disk'],system:['System','laptop']},GB=2**30;
+const NAV={clean:['Clean up','gauge'],grew:['What grew','trend'],explore:['Explore','compass'],projects:['Projects','folder'],speed:['Speed','bolt'],fix:['Fix','wrench'],linux:['Linux (WSL)','disk'],system:['System','laptop']},GB=2**30;
 const fold=(t,v,...b)=>h('details',{},h('summary',{},t,v?h('span',{class:'num'},v):null),h('div',{},b));
 
 // The scale: ticks for the whole disk, a needle at what is used, a wash for
@@ -418,26 +419,64 @@ function vAI(){
   const j=ai.job?.kind==='key'?ai.job:null,w=j?.state==='working',set=async s=>{try{await api('aiSet',JSON.stringify({on:ai.on,cheap:ai.cheap,...s}));await sync()}catch(e){say(e)}},sync=async()=>{ai=await api('ai');draw()};
   const input=h('input',{class:'key-in',type:'password',placeholder:'Paste your key here',autocomplete:'off',spellcheck:'false','aria-label':'Your Claude API key',disabled:w}),save=async()=>{const k=input.value;input.value='';try{await api('aiKey',k)}catch(e){return say(e)}await sync()};input.onkeydown=e=>{if(e.key==='Enter')save()};
   return h('div',{class:'card'},h('h2',{},'Suggestions and explanations with AI'),
-   ai.hasKey?h('div',{class:'set'},h('span',{},'Use Claude with your own key'),h('input',{type:'checkbox',role:'switch','aria-label':'Use Claude with your own key',checked:ai.on,onchange:e=>set({on:e.target.checked})})):h('p',{class:'soft',style:'padding:12px 0'},'Claude can suggest what to clear on the Clean up and Linux pages, and explain any folder in Explore. It only advises. It can’t select or delete anything.'),
+   ai.hasKey?h('div',{class:'set'},h('span',{},'Use Claude with your own key'),h('input',{type:'checkbox',role:'switch','aria-label':'Use Claude with your own key',checked:ai.on,onchange:e=>set({on:e.target.checked})})):h('p',{class:'soft',style:'padding:12px 0'},'Claude can suggest what to clear on the Clean up and Linux pages, say what doesn’t need to start with Windows on the Speed page, and explain any folder in Explore. It only advises. It can’t select, change or delete anything.'),
    h('div',{class:'set'},h('div',{},'Your API key',h('small',{class:j?.error?'bad':'soft'},j?.error?j.error+'.':ai.hasKey?'Saved in Windows Credential Manager':'Checked once, then kept in Windows Credential Manager')),
     ai.hasKey?h('button',{onclick:()=>ask([h('h2',{},'Remove your key?'),h('p',{},'Headroom deletes it from this PC. The key itself keeps working until you delete it in the Claude Console.')],'Remove key',async()=>{try{await api('aiForget');await sync()}catch(e){say(e)}})},'Remove'):h('div',{class:'acts'},input,h('button',{onclick:save,disabled:w},w?'Checking…':'Save key'),open('key','Get a key'))),
    h('div',{class:'set'},h('div',{},'Answers',h('small',{class:'soft'},ai.cheap?'Quick and simple, well under a cent each':'Most reliable. A few cents each')),h('div',{class:'seg'},h('button',{'aria-pressed':String(!ai.cheap),onclick:()=>set({cheap:false})},'Best'),h('button',{'aria-pressed':String(!!ai.cheap),onclick:()=>set({cheap:true})},'Cheaper'))),
-   h('div',{class:'two'},h('div',{},h('b',{},'Sent when you ask'),h('p',{class:'soft'},'Folder and project names, sizes and dates')),h('div',{},h('b',{},'Never sent'),h('p',{class:'soft'},'File contents, your Windows user name'))));
+   h('div',{class:'two'},h('div',{},h('b',{},'Sent when you ask'),h('p',{class:'soft'},'Folder and project names, sizes and dates. On the Speed page: programs and services, with their makers, descriptions and memory')),h('div',{},h('b',{},'Never sent'),h('p',{class:'soft'},'File contents, your Windows user name'))));
 }
 async function vSystem(){
-  const[s,hist]=[await api('system'),await api('history')];ai=await api('ai');const on=s.startup.filter(x=>x.on),up=s.uptime/86400,used=s.memTotal-s.memFree,b=(l,t)=>h('button',{onclick:()=>api('open',l)},t),a=(...x)=>h('div',{class:'acts'},x);
+  const[s,hist]=[await api('system'),await api('history')];ai=await api('ai');const b=(l,t)=>h('button',{onclick:()=>api('open',l)},t),a=(...x)=>h('div',{class:'acts'},x);
   return[h('div',{class:'wide'},h('h1',{},'System'),vWatch(await api('watch')),vAI(),
    h('div',{class:'card'},h('h2',{},'Free space through Windows'),
     fold('Hibernation file',size(s.hiber),h('p',{},'Keeping only fast startup roughly halves the default file, but removes Hibernate. Turning it off removes the whole file and fast startup too. On a laptop, Hibernate protects unsaved work when the battery runs out, so save before leaving it asleep.'),a(admin('hiberReduced','Keep fast startup only'),admin('hiberOff','Turn hibernation off'),admin('hiberFull','Restore full hibernation')),h('p',{class:'soft'},'Windows asks for permission, then a window shows the result.'),open('power','Microsoft on hibernation file types')),
     fold('Old Windows update files','',h('p',{},'Runs Microsoft’s component cleanup. It can take many minutes. You may no longer be able to uninstall older updates.'),a(admin('dism','Clean up update files')),h('p',{class:'soft'},'Windows asks for permission, then a window shows the result.'),open('winsxs','Microsoft on component cleanup')),
     fold('Automatic cleanup','',h('p',{},'Storage Sense clears temporary files when space runs low. Check its Downloads setting before turning it on.'),a(b('storage','Open Storage Sense')))),
-   h('div',{class:'card'},h('h2',{},'How the PC is doing'),
-    fold('Memory in use',`${size(used)} of ${size(s.memTotal)}`,h('p',{},used/s.memTotal>.85?'Memory is nearly full. Closing programs will help more than any cleanup.':'There is room to spare. Memory cleaners would not help.')),
-    fold('Time since restart',up<1?Math.round(s.uptime/3600)+' hours':Math.round(up)+' days',h('p',{},up>14?'A restart finishes updates and releases files held open.':'Restarting now and then finishes updates. Nothing to do.')),
-    fold('SSD trim',s.trim==='on'?'On':s.trim==='off'?'Off':'Unknown',h('p',{},s.trim==='on'?'Windows tells the drive which space is free. Nothing to do.':'If this drive is an SSD, search Windows for “Defragment and Optimize Drives” and check that it is scheduled.')),
-    fold('Programs that start with Windows',on.length+' on',h('p',{},on.map(x=>x.name).join(', ')),h('p',{class:'soft'},'Startup shortcuts and Store apps are listed in Windows Settings too.'),a(b('startup','Choose startup apps')))),
    h('div',{class:'card'},h('h2',{},'Past cleanups'),hist.length?hist.map(r=>fold(new Date(r.at*1000).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}),size(r.freed),h('p',{},r.outcomes.map(o=>o.name+(o.error?' (not cleaned)':'')).join(', ')))):h('p',{class:'soft',style:'padding:12px 0'},'None yet. Each cleanup is listed here with the space it actually freed.')),
    h('div',{class:'card'},h('h2',{},'What works, and what doesn’t'),vWhy()))];
+}
+// Speed: what starts with Windows. Programs are switched in Windows Settings; a service can be set to start when needed.
+let spd={busy:false,info:null};
+const lookSpeed=async()=>{spd=await api('speed','look')};
+const item=(k,n,s,v,...b)=>h('details',{'data-k':k},h('summary',{class:'item'},h('span',{},n,s?h('small',{class:'soft'},s):null),v?h('span',{class:'num'},v):null),h('div',{},b));
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+async function setService(m,x){try{await api(m,x.id)}catch(e){say(e)}spd=await api('speed');await draw()}
+const askLater=x=>ask([h('h2',{},`Stop starting ${x.name}?`),h('p',{},'It no longer starts with Windows. A program that needs it can still start it. You can undo this here at any time.'),h('p',{class:'soft'},'Windows will ask for permission. It works from the next restart.')],'Start only when needed',()=>setService('serviceLater',x));
+const later=x=>h('button',{onclick:()=>askLater(x)},'Start only when needed');
+function speedAdvice(i){
+  const j=ai.job?.kind==='advice'&&ai.job.path==='speed'?ai.job:null,a=ai.advice?.speed?.advice,card=(right,...k)=>h('section',{class:'card'},h('div',{class:'between head'},h('h2',{},'Suggestions from Claude'),right?h('span',{class:'soft'},right):null),k),pad=(...k)=>h('div',{class:'pad'},k);
+  const run=async()=>{try{await api('aiAdvice','speed');ai=await api('ai');draw()}catch(e){say(e)}};
+  if(!ai.on)return card('',pad(h('p',{class:'soft'},'Claude can look at this list and say what most people can do without, using your own key.'),h('div',{class:'acts',style:'margin-top:10px'},h('button',{onclick:()=>go('system')},'Set up on the System page'))));
+  if(j?.state==='working')return card('',pad(h('p',{class:'wait',role:'status'},h('span',{},'Claude is going through the list'))));
+  const pre=h('pre',{hidden:''}),seen=h('button',{class:'link','aria-expanded':'false',onclick:async()=>{pre.hidden=!pre.hidden;seen.setAttribute('aria-expanded',String(!pre.hidden));if(!pre.hidden)try{pre.textContent=await api('aiAdvicePreview','speed')}catch(e){pre.textContent=String(e.message||e)}}},'See exactly what is sent');
+  const err=j?.error?pad(h('p',{class:'bad',role:'alert'},j.error+'.')):null,foot=(t,...b)=>h('div',{class:'pad'},h('div',{class:'between'},h('span',{class:'soft'},t),h('div',{class:'acts'},b,seen)),pre);
+  if(!a)return card('',err,pad(h('p',{class:'soft'},'Claude looks at what starts with Windows and says what you can probably do without.'),h('div',{class:'acts',style:'margin-top:10px'},h('button',{onclick:run},err?'Try again':'Suggest what I don’t need'))),foot('Names, makers, descriptions and memory are sent.'));
+  const now=new Map([...i.programs,...i.services].filter(x=>x.on&&!x.fixed).map(x=>[x.id,x])),steps=a.steps.filter(s=>s.verdict!=='keep'&&now.has(s.id)),n=steps.filter(s=>s.verdict==='clear').length;
+  return card(n?n+' you can probably do without':'',err,steps.length?null:pad(h('p',{},a.steps.length?'Nothing left from the last suggestions.':a.summary)),
+    steps.map(s=>h('div',{class:'set'},h('div',{style:'flex:1;min-width:240px'},h('b',{},s.name),h('p',{class:'soft'},s.verdict==='check'?h('span',{class:'tag'},'Check first. '):null,s.why)),s.id.startsWith('svc:')?later(now.get(s.id)):h('button',{onclick:()=>api('open','startup')},'Turn off in Windows'))),
+    foot('Claude only suggests. Nothing changes until you press a button.',h('button',{class:'link soft',onclick:run},'Ask again')));
+}
+async function vSpeed(){
+  ai=await api('ai');if(!spd.info&&!spd.busy)await lookSpeed();const i=spd.info,top=t=>[h('h1',{},'Speed'),h('p',{class:'soft'},t)];
+  if(!i)return[h('div',{class:'wide'},top('What starts with Windows, and what else slows it down.'),h('p',{class:'wait',role:'status',style:'margin-top:24px'},h('span',{},'Looking at what starts with Windows')))];
+  const on=i.programs.filter(x=>x.on),offs=i.programs.filter(x=>!x.on),auto=i.services.filter(x=>x.on),acts=(...x)=>h('div',{class:'acts'},x),head=(t,v)=>h('div',{class:'between head'},h('h2',{},t),v?h('span',{class:'num soft'},v):null),mem=x=>x.missing?'Program is gone':x.running?size(x.size):'Not running now',where=x=>x.path?fact('Where it is',x.path):null,names=l=>l.map(x=>x.name).join(', ');
+  const small=on.filter(x=>x.size<50*2**20),many=small.length>2&&on.length>6,used=i.memTotal-i.memFree,full=used/i.memTotal,low=i.free<20*GB,up=i.uptime/86400;
+  const prog=x=>item(x.id,x.name,x.maker,mem(x),x.missing?h('p',{},'The program was removed, but Windows still tries to start it. That is harmless. You can turn it off in Windows Settings.'):h('p',{},'It opens when you sign in. If you turn that off, it still works when you open it yourself.'),where(x));
+  const serv=x=>item(x.id,x.name,x.fixed?[x.maker,x.fixed].filter(Boolean).join('. '):x.changed?[x.maker,'Starts only when needed'].filter(Boolean).join('. '):x.maker,mem(x),h('p',{},x.what||'Its maker gives no description.'),where(x),x.fixed?null:acts(x.changed?h('button',{onclick:()=>setService('serviceBack',x)},'Start with Windows again'):later(x)));
+  return[h('div',{class:'wide'},top(`${plural(on.length,'program')} and ${plural(auto.length,'service')} start with Windows. Right now they use ${size(sum(on)+sum(auto))} of memory.`),speedAdvice(i),
+   h('div',{class:'card'},head('Programs that start when you sign in',size(sum(on))),(many?on.filter(x=>!small.includes(x)):on).map(prog),
+    many?item('small',plural(small.length,'smaller program'),names(small),size(sum(small)),small.map(x=>h('div',{class:'between'},h('div',{style:'min-width:0;overflow-wrap:anywhere'},x.name,h('small',{class:'soft'},x.maker||x.path)),h('span',{class:'num'},mem(x))))):null,
+    offs.length?item('off',on.length?`${offs.length} more ${offs.length===1?'is':'are'} turned off`:`${offs.length} turned off`,'They don’t start by themselves','',h('p',{},names(offs))):null,
+    h('div',{class:'pad'},acts(h('button',{onclick:()=>api('open','startup')},'Choose startup apps'),h('span',{class:'soft'},'Opens the switches in Windows Settings.')))),
+   h('div',{class:'card'},head('Services that run in the background',size(sum(auto))),i.services.map(serv),
+    i.windows.length?item('win','Part of Windows','Shown so you know what they are. Headroom never changes them',count(i.windows.length),h('p',{},i.windows.join(', '))):null),
+   h('div',{class:'card'},head('What else slows a PC'),
+    item('mem','Memory in use',full>.85?'Nearly full. This is what you notice most':'There is room to spare',`${size(used)} of ${size(i.memTotal)}`,h('p',{},full>.85?'When memory is full, Windows moves things to the disk, which is much slower. Close programs and browser tabs you don’t use, and let fewer programs start by themselves.':'More free memory would not make this PC faster, so memory cleaners don’t help.'),h('p',{},'Browsers often use the most. Edge and Chrome can put tabs to sleep: look for Performance in their settings.'),open('tabs','Microsoft on sleeping tabs')),
+    item('disk','Free disk space',low?'Running low. Updates and large copies suffer first':'Enough. Updates and large copies suffer first when it runs low',size(i.free),h('p',{},i.trim==='on'?'SSD trim is on, so Windows tells the drive which space is free.':i.trim==='off'?'SSD trim is off. If this drive is an SSD, search Windows for “Defragment and Optimize Drives” and check that it is scheduled.':'Windows didn’t say whether SSD trim is on.'),low?acts(h('button',{onclick:()=>go('clean')},'See what can go')):null),
+    item('up','Time since restart','A restart clears what programs left behind',up<1?plural(Math.round(i.uptime/3600),'hour'):plural(Math.round(up),'day'),h('p',{},'Use Restart, not Shut down. With fast startup on, shutting down keeps part of Windows as it was.')),
+    item('desk','Items on the desktop',i.desktop<300?'Fine. Only hundreds of them slow Windows down':'That is a lot. Hundreds of them can slow Windows down',count(i.desktop),h('p',{},'A tidy desktop is easier to use, but rarely faster. One programmer measured freezes of many seconds on Windows 10 with close to a thousand icons. Moving them into one folder on the desktop is enough.'),open('icons','The measurements')),
+    item('tips','Speed tips that don’t help','Turning off SysMain, animations, registry cleaners','',h('p',{},'Turning off SysMain is popular advice. In one test on a weak PC, it made an app open far slower. Turning off animations makes Windows feel quicker, but frees almost nothing. Registry cleaners can break things.'),h('p',{},'Fewer startup programs give you memory back, but don’t expect a much faster start of Windows.'),open('sysmain','The SysMain test'),open('tweaks','How-To Geek’s tests of common tips'))),
+   h('p',{class:'soft',style:'margin-top:14px'},'Programs that start through Task Scheduler are not listed.'))];
 }
 let told='';
 const task=(id,t,ok)=>h('button',{onclick:async e=>{const b=e.target;b.disabled=true;try{await api('task',id);told=id+'|'+ok;await draw()}catch(x){say(x)}}},t);
@@ -458,12 +497,13 @@ async function vFix(){
 }
 let turn=0;
 async function draw(){
-  const me=++turn,t=tab,m=$('#view'),y=m.scrollTop,opened=[...m.querySelectorAll('.card>details')].map(d=>d.open);
+  const me=++turn,t=tab,m=$('#view'),y=m.scrollTop,opened=[...m.querySelectorAll('.card>details')].map(d=>d.open),keys=new Set([...m.querySelectorAll('details[open][data-k]')].map(d=>d.dataset.k));
   $('#nav').replaceChildren(...Object.entries(NAV).filter(([k])=>k!=='linux').map(([k,[n,i]])=>h('button',{'aria-current':k===(tab==='linux'?'clean':tab)?'page':null,title:n,onclick:()=>go(k)},icon(i),h('span',{},n))));let v;
   try{
     if(t==='clean'||t==='linux')ai=await api('ai');
     if(t==='system')v=await vSystem();
     else if(t==='fix')v=await vFix();
+    else if(t==='speed')v=await vSpeed();
     else if(t==='linux')v=[h('button',{class:'link soft',style:'margin-bottom:14px',onclick:()=>go('clean')},'Back to Clean up'),...await vLinux()];
     else if(busy())v=t==='clean'?[vBusy()]:[h('div',{class:'start'},h('h1',{},'Still working'),h('p',{class:'soft'},'This page fills in when the scan or cleanup finishes.'))];
     else if(!res)v=[vStart()];
@@ -473,9 +513,9 @@ async function draw(){
   if(!busy())try{const f=(await api('watch')).finding;if(f&&f.page===t)v=[vAlert(f),...v.flat(9)]}catch{}
   if(me!==turn)return;
   if(notice){v=[h('p',{class:'bad',role:'alert',style:'margin-bottom:14px'},notice),...v];notice=''}
-  m.replaceChildren(...v.flat(9).filter(Boolean));if((t==='system'||t==='fix')&&m.dataset.tab===t)m.querySelectorAll('.card>details').forEach((d,i)=>d.open=!!opened[i]);m.dataset.tab=t;m.scrollTop=y;refresh();vPanel();
+  m.replaceChildren(...v.flat(9).filter(Boolean));if((t==='system'||t==='fix')&&m.dataset.tab===t)m.querySelectorAll('.card>details').forEach((d,i)=>d.open=!!opened[i]);if(m.dataset.tab===t)m.querySelectorAll('details[data-k]').forEach(d=>d.open=keys.has(d.dataset.k));m.dataset.tab=t;m.scrollTop=y;refresh();vPanel();
 }
-function go(t){told='';if(t!=='clean')done=false;tab=t;$('#view').scrollTop=0;return draw()}
+function go(t){told='';if(t!=='clean')done=false;tab=t;$('#view').scrollTop=0;if(t==='speed')lookSpeed().catch(()=>{});return draw()}
 async function scan(){try{await api('scan',$('#drive').value||st.drive);scanAt=Math.floor(Date.now()/1000);ran={};lx.clear();res=null;where='';sel=null;grow=null;since='';shown=-1;done=false;picks.clear();tab='clean';await lookToo();await poll(true)}catch(e){say(e)}}
 // The main scan also looks inside Linux, unless that is switched off. Windows results never wait for it.
 async function lookToo(){await getLin();const n=linName1();if(!n||lin.prefs.skip||lin.phase)return;try{await api('linuxLook',n)}catch{}await getLin()}
@@ -488,15 +528,17 @@ function confirmClean(){const p=picked(),l=linReady(),n=pickedSize(),m=sum(l),go
 let polling=false;
 async function poll(force){if(polling&&!force)return;polling=true;try{
   const was=st.phase;st=await api('status');if(NAV[st.open])await go(st.open);
-  if(ai.job?.state==='working'){ai=await api('ai');if(ai.job?.state!=='working'){if(ai.job?.kind==='key'){if(tab==='system')await draw()}else if(ai.job?.kind==='advice'){if(tab===(ai.job.path==='linux'?'linux':'clean'))await draw()}else vPanel()}}
+  if(ai.job?.state==='working'){ai=await api('ai');if(ai.job?.state!=='working'){if(ai.job?.kind==='key'){if(tab==='system')await draw()}else if(ai.job?.kind==='advice'){if(tab===(['linux','speed'].includes(ai.job.path)?ai.job.path:'clean'))await draw()}else vPanel()}}
   if(st.phase==='ready'&&st.version!==shown){const first=!res;res=await api('result');shown=st.version;
     if(first)goal?aim():defaults();else{picks=new Set([...picks].filter(i=>{const x=all().find(x=>x.id===i);return x&&!res.last?.outcomes.some(o=>!o.error&&o.name===(x.name||x.path))}));if(res.last){done=true;tab='clean';goal=0}}
     $('#view').scrollTop=0;await draw()}
   else if(st.phase==='idle'&&was!=='idle'){res=null;await draw()}
   else if(was!==st.phase&&tab!=='linux')await draw();else refresh();
+  if(tab==='speed'&&spd.busy){spd=await api('speed');if(!spd.busy)await draw()}
   if(tab==='linux'||lin.phase){const o=lin;await getLin();const moved=o.version!==lin.version||o.phase!==lin.phase;
     if(!moved)linuxLive();else if(tab==='linux'||tab==='clean'&&!busy()&&(!res||done))await draw();else if($('#inlinux')){$('#inlinux').replaceWith(linGroup());refresh()}}
 }finally{polling=false}}
+addEventListener('focus',()=>{if(tab==='speed')lookSpeed().catch(()=>{})}); // back from Windows Settings
 $('#fgo').onclick=confirmClean;$('#rescan').onclick=scan;$('#drive').onchange=scan;
 const dark=matchMedia('(prefers-color-scheme:dark)'),theme=()=>api('theme',dark.matches?'dark':'light');dark.onchange=theme;
 (async()=>{theme();const d=await api('drives');st=await api('status');await getLin();$('#drive').append(...d.map(x=>h('option',{value:x},x.replace('\\',''))));$('#drive').value=st.drive;$('#drive').hidden=d.length<2;await draw();setInterval(()=>poll(),400)})();

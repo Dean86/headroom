@@ -34,6 +34,7 @@ To try the setup wizard without touching a real install, build it with `-DAPP="H
 | `scan.go` | Reads the disk |
 | `rules.go`, `clean.go` | What can be cleaned, and the guarded deleting |
 | `growth.go` | Saved scans, and what grew |
+| `speed.go` | What starts with Windows, and setting a service to start when needed |
 | `system.go` | Windows information and administrator actions |
 | `wsl.go`, `wsl.sh` | Linux: `wsl.sh` runs inside the distribution |
 | `compact.go` | Shrinks a virtual disk file |
@@ -54,5 +55,6 @@ A rule needs a fixed, documented location, the programs that must be closed firs
 - Personal folders, Windows and Program Files are refused, whatever asks.
 - Project folders are checked again just before they are removed.
 - AI answers are only shown as text. They never select or delete.
+- Only a service's start type is ever changed, between automatic and manual. Services of Windows, security programs and drivers are refused, and the old setting is saved first.
 - The watcher only looks and notifies.
 - Headroom doesn't add itself to Windows startup while it is unsigned, because antivirus tools rightly distrust that.

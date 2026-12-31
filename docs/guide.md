@@ -46,6 +46,20 @@ Personal files can be opened in File Explorer, but not deleted from Headroom.
 
 Lists folders that build tools can make again: `node_modules`, `.next`, `target` from Rust and Maven, and Python environments. Each shows when the project last changed, so you can clear the ones you no longer work on. Reinstall or rebuild to get them back.
 
+## Speed
+
+Shows what starts with Windows and how much memory it uses right now.
+
+- **Programs that start when you sign in** come from the registry, the Startup folders and Store apps. **Choose startup apps** opens the switches in Windows Settings; Headroom doesn't switch them itself. Programs started through Task Scheduler aren't listed.
+- **Services that run in the background:** open one to see what it does. **Start only when needed** stops it from starting with Windows, but programs can still start it. Windows asks for permission, and it works from the next restart. **Start with Windows again** undoes it.
+- **What else slows a PC:** memory, free space, time since the last restart, items on the desktop, and popular tips that don't help.
+
+Headroom never changes services that belong to Windows, security programs or drivers. Memory is the private memory of each program and its helpers, so the total can differ a little from Task Manager.
+
+Fewer startup programs mostly give you memory back. Windows itself won't start much faster.
+
+With an AI key, **Suggest what I don't need** picks out what most people can do without. It only suggests.
+
 ## Fix
 
 Pick what is wrong. Headroom starts the repair tool that Windows already has for it. No scan is needed, and nothing runs until you press a button.
@@ -88,7 +102,6 @@ The file usually stays somewhat larger than what is inside. That is normal.
 ## System
 
 - **Free space through Windows:** the hibernation file, old Windows update files and Windows' own automatic cleanup. Actions that need administrator rights open a visible window and ask first.
-- **Memory, trim and startup programs:** what is in use, and what starts with Windows.
 - **Past cleanups:** what was cleared, and how much it freed.
 
 ## Keep an eye on my disk
@@ -113,9 +126,10 @@ It runs until you sign out or restart, and comes back the next time you open Hea
 This is optional and off until you save your own [Claude API key](https://platform.claude.com/) under **System**. Anthropic charges you for what you use.
 
 - **Suggest what to clear**, on Clean up and Linux, sorts what was found into good to clear, check first and keep, with reasons.
+- **Suggest what I don't need**, on Speed, picks startup programs and services you can probably do without.
 - **What is this?**, in Explore, explains a folder and what removing it would do.
 
-The AI only writes text. It can't select or delete anything, and it can be wrong.
+The AI only writes text. It can't select, change or delete anything, and it can be wrong.
 
 | Setting | Model | Cost per answer |
 |---|---|---|
@@ -133,6 +147,7 @@ When you ask the AI for something:
 | Sent | Never sent |
 |---|---|
 | Names, sizes and dates of the caches, project folders and large folders found | File contents |
+| On Speed: names, makers and descriptions of startup programs and services, with their memory | |
 | For an explanation: the folder's location, size, file count and last change, and up to 20 folders inside it | File names |
 | | Your Windows user name, which is replaced with `[user]` |
 
@@ -145,6 +160,7 @@ Stored on your PC, in `%LOCALAPPDATA%\Headroom`:
 - `scans`: folder names and sizes for **What grew**, about 30 KB a day. Kept daily for two months and monthly for two years. **Delete saved scans** removes them.
 - `history.jsonl`: past cleanups
 - `watch.json`: notification settings
+- `services.json`: how the services you changed on **Speed** used to start, so you can undo it
 - `ai.json`: AI settings, without the key
 
 ## Questions

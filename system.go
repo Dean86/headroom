@@ -116,23 +116,13 @@ func emptyBin() error {
 	return nil
 }
 
-type Startup struct {
-	Name string `json:"name"`
-	On   bool   `json:"on"`
-}
-
 type SystemInfo struct {
-	MemTotal   uint64    `json:"memTotal"`
-	MemFree    uint64    `json:"memFree"`
-	UptimeSecs uint64    `json:"uptime"`
-	Trim       string    `json:"trim"`
-	Startup    []Startup `json:"startup"`
-	Hiber      int64     `json:"hiber"`
-	Page       int64     `json:"page"`
+	Hiber int64 `json:"hiber"`
 }
 
-func systemInfo() SystemInfo {
-	var s SystemInfo
+func systemInfo() SystemInfo { return SystemInfo{fileSize("hiberfil.sys")} }
+
+func memory() (total, free, uptime uint64) {
 	var m struct {
 		Length, Load                                       uint32
 		Total, Avail, PageTotal, PageAvail, VTotal, VAvail uint64
@@ -140,58 +130,21 @@ func systemInfo() SystemInfo {
 	}
 	m.Length = uint32(unsafe.Sizeof(m))
 	procMemory.Call(uintptr(unsafe.Pointer(&m)))
-	s.MemTotal, s.MemFree = m.Total, m.Avail
 	t, _, _ := procTick.Call()
-	s.UptimeSecs = uint64(t) / 1000
-	s.Hiber, s.Page = fileSize("hiberfil.sys"), fileSize("pagefile.sys")
+	return m.Total, m.Avail, uint64(t) / 1000
+}
 
+func ssdTrim() string {
 	c := exec.Command(sys32("fsutil.exe"), "behavior", "query", "DisableDeleteNotify")
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	out, _ := c.Output()
 	switch {
 	case strings.Contains(string(out), "NTFS DisableDeleteNotify = 0"):
-		s.Trim = "on"
+		return "on"
 	case strings.Contains(string(out), "NTFS DisableDeleteNotify = 1"):
-		s.Trim = "off"
-	default:
-		s.Trim = "unknown"
+		return "off"
 	}
-
-	const run = `Software\Microsoft\Windows\CurrentVersion\`
-	seen := map[string]bool{}
-	for _, k := range []struct {
-		root      registry.Key
-		run, okay string
-	}{
-		{registry.CURRENT_USER, run + "Run", run + `Explorer\StartupApproved\Run`},
-		{registry.LOCAL_MACHINE, run + "Run", run + `Explorer\StartupApproved\Run`},
-		{registry.LOCAL_MACHINE, `Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run`, run + `Explorer\StartupApproved\Run32`},
-	} {
-		key, err := registry.OpenKey(k.root, k.run, registry.QUERY_VALUE)
-		if err != nil {
-			continue
-		}
-		names, _ := key.ReadValueNames(-1)
-		key.Close()
-		ok, okErr := registry.OpenKey(k.root, k.okay, registry.QUERY_VALUE)
-		for _, n := range names {
-			if n == "" || seen[n] {
-				continue
-			}
-			seen[n] = true
-			on := true
-			if okErr == nil {
-				if b, _, err := ok.GetBinaryValue(n); err == nil && len(b) > 0 && b[0]&1 == 1 {
-					on = false
-				}
-			}
-			s.Startup = append(s.Startup, Startup{n, on})
-		}
-		if okErr == nil {
-			ok.Close()
-		}
-	}
-	return s
+	return "unknown"
 }
 
 // fileSize reads locked system files' sizes from the folder listing.
@@ -285,6 +238,10 @@ var links = map[string]string{
 	"wslissue":     "https://github.com/microsoft/WSL/issues/4699",
 	"power":        "https://learn.microsoft.com/en-us/windows/win32/power/system-power-states",
 	"registry":     "https://news.softpedia.com/news/are-registry-cleaners-still-needed-on-windows-10-microsoft-says-they-re-not-498103.shtml",
+	"tweaks":       "https://www.howtogeek.com/windows-11-performance-tweaks-dont-solve-problem-you-think/",
+	"sysmain":      "https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/",
+	"icons":        "https://randomascii.wordpress.com/2021/02/16/arranging-invisible-icons-in-quadratic-time/",
+	"tabs":         "https://blogs.windows.com/msedgedev/2022/04/07/sleeping-tabs-edge-100-improvements",
 	"storagedocs":  "https://learn.microsoft.com/en-us/windows/configuration/storage/storage-sense",
 }
 

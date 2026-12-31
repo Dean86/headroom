@@ -250,9 +250,12 @@ func (a *App) adviceList(scope string) (string, []entry, error) {
 	var head string
 	var es []entry
 	var err error
-	if scope == "linux" {
+	switch scope {
+	case "linux":
 		head, es, err = a.linux.entries()
-	} else {
+	case "speed":
+		head, es, err = a.speed.entries()
+	default:
 		head, es, err = a.entries()
 	}
 	if err == nil && len(es) == 0 {
@@ -272,7 +275,10 @@ func (ai *AI) advise(scope, sent string, es []entry) error {
 	if ai.job != nil && ai.job.State == "working" {
 		return errors.New("Claude is still answering")
 	}
-	model := ai.set.model()
+	model, system := ai.set.model(), adviceInstructions
+	if scope == "speed" {
+		system = speedInstructions
+	}
 	ai.begin(&aiJob{Kind: "advice", Path: scope, Sent: sent}, func(j *aiJob) error {
 		var r struct {
 			Summary string
@@ -281,7 +287,7 @@ func (ai *AI) advise(scope, sent string, es []entry) error {
 				Verdict, Why string
 			}
 		}
-		if err := ask(ai.client(key), model, adviceInstructions, "<found>\n"+sent+"\n</found>", adviceSchema, &r); err != nil {
+		if err := ask(ai.client(key), model, system, "<found>\n"+sent+"\n</found>", adviceSchema, &r); err != nil {
 			return err
 		}
 		j.Advice = &Advice{Summary: r.Summary, Steps: []Step{}}
@@ -299,7 +305,7 @@ func (ai *AI) advise(scope, sent string, es []entry) error {
 			}
 			j.Advice.Steps = append(j.Advice.Steps, e.Step)
 		}
-		if r.Summary == "" || len(j.Advice.Steps) == 0 {
+		if r.Summary == "" || len(j.Advice.Steps) == 0 && scope != "speed" {
 			return errNoAnswer
 		}
 		return nil

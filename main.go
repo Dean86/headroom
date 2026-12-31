@@ -90,6 +90,7 @@ type App struct {
 	projects int64
 	ai       *AI
 	linux    Linux
+	speed    Speed
 	hwnd     uintptr
 }
 
@@ -465,6 +466,15 @@ func (a *App) call(method, arg string) (any, error) {
 		return nil, nil
 	case "system":
 		return systemInfo(), nil
+	case "speed":
+		if arg == "look" {
+			a.speed.look()
+		}
+		return a.speed.state(), nil
+	case "serviceLater":
+		return nil, a.speed.change(arg, false)
+	case "serviceBack":
+		return nil, a.speed.change(arg, true)
 	case "history":
 		return history(), nil
 	case "restartPending":
