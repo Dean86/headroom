@@ -60,9 +60,13 @@ Fewer startup programs mostly give you memory back. Windows itself won't start m
 
 With an AI key, **Suggest what I don't need** picks out what most people can do without. It only suggests.
 
+![The Speed page with suggestions from Claude, shown with example programs](images/speed.png)
+
 ## Fix
 
 Pick what is wrong. Headroom starts the repair tool that Windows already has for it. No scan is needed, and nothing runs until you press a button.
+
+![The Fix page: pick what is wrong](images/fix.png)
 
 | Problem | What it runs |
 |---|---|

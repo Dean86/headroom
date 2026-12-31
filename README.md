@@ -55,8 +55,12 @@ If you use Linux through WSL, all its files sit on your Windows drive in one big
 ### Fix common Windows problems
 Pick what is wrong, such as crashes, disk errors, no internet or a broken Microsoft Store, and Headroom runs Windows' own repair tool for it. There is no registry cleaner, on purpose.
 
+![The Fix page: pick what is wrong](docs/images/fix.png)
+
 ### See what starts with Windows
 The **Speed** page lists the programs and background services that start by themselves, with the memory they use. Set a service to start only when needed, and undo it at any time. Services that belong to Windows, security programs and drivers are never changed.
+
+![The Speed page with suggestions from Claude, shown with example programs](docs/images/speed.png)
 
 ### Keep an eye on the disk
 Keep an icon near the clock and get a notification when space runs low or something grows unusually. Headroom asks the first time you close it, and it never deletes anything.
