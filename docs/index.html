@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Headroom: see what fills your Windows disk</title>
+<meta name="description" content="A free Windows app that shows what fills your disk and frees the parts that are safe to free. No account, ads or tracking.">
+<meta name="theme-color" content="#201f1e">
+<meta property="og:title" content="Headroom: see what fills your Windows disk">
+<meta property="og:description" content="Free the parts that are safe to free. Nothing is deleted until you confirm.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dean86.github.io/headroom/">
+<meta property="og:image" content="https://dean86.github.io/headroom/site/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://dean86.github.io/headroom/">
+<link rel="icon" href="site/icon.png">
+<link rel="preload" href="site/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;src:url(site/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--page:#201f1e;--ink:#f3f1ed;--soft:#b5b0a8;--line:#45423f;--go:#ff6418}
+*{box-sizing:border-box;margin:0}
+body{background:var(--page);color:var(--ink);font:18px/28px Inter,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{width:min(1120px,100% - 48px);margin:auto}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--go);outline-offset:4px;border-radius:4px}
+img{display:block;max-width:100%;height:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px 32px}
+header{height:80px;font-size:16px}
+nav{display:flex;flex-wrap:wrap;gap:8px 32px}
+.brand{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600}
+.brand:hover{text-decoration:none}
+h1{font-size:clamp(42px,7vw,72px);line-height:1.06;font-weight:700;letter-spacing:-.035em;max-width:720px;padding-top:72px;box-sizing:content-box}
+h2{font-size:36px;line-height:44px;font-weight:600;letter-spacing:-.02em}
+h3{font-size:22px;line-height:32px;font-weight:600}
+p{color:var(--soft);text-wrap:pretty}
+.lead{font-size:22px;line-height:32px;max-width:470px;margin-top:24px}
+.get{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;margin-top:36px;font-size:16px}
+.button{display:inline-flex;align-items:center;height:56px;padding:0 28px;border-radius:12px;background:var(--go);color:#1b1a18;font-size:18px;font-weight:600}
+.button:hover{background:#ff7a38;text-decoration:none}
+.button:focus-visible{outline-color:var(--ink);border-radius:12px}
+.shot{border:1px solid var(--line);border-radius:14px}
+.hero{width:100%;margin-top:64px}
+section{display:grid;grid-template-columns:400px 640px;justify-content:space-between;align-items:center;margin-top:112px}
+section.first{margin-top:144px}
+section.flip{grid-template-columns:640px 400px}
+section.flip .text{order:2}
+.text{display:grid;gap:16px}
+.small{font-size:16px;line-height:24px}
+section.trust{align-items:start;margin-top:160px}
+.trust h2{font-size:48px;line-height:56px;font-weight:700;letter-spacing:-.03em}
+.trust .text{gap:12px;padding-top:8px}
+.trust b{color:var(--ink);font-weight:600}
+.again{margin:120px 0}
+footer{min-height:88px;border-top:1px solid var(--line);color:var(--soft);font-size:15px;line-height:24px;padding:24px 0}
+footer p{font-size:inherit}
+@media(max-width:1180px){section,section.flip{grid-template-columns:1fr;gap:32px;margin-top:88px}section.first{margin-top:96px}section.flip .text{order:0}section img{width:100%}.text{max-width:640px}section.trust{gap:24px;margin-top:112px}}
+@media(max-width:600px){header{height:72px}h1{padding-top:40px}.lead{font-size:20px;line-height:30px}.hero{margin-top:48px}.again{margin:80px 0}.trust h2{font-size:40px;line-height:48px}footer{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="./"><img src="site/icon.png" width="32" height="32" alt="">Headroom</a>
+  <nav aria-label="Main"><a href="https://github.com/Dean86/headroom/blob/main/docs/guide.md">Guide</a><a href="https://github.com/Dean86/headroom">GitHub</a></nav>
+</header>
+<main class="wrap">
+  <h1>See what fills your Windows disk</h1>
+  <p class="lead">Then free the parts that are safe to free. Nothing is deleted until you confirm.</p>
+  <div class="get"><a class="button" href="https://github.com/Dean86/headroom/releases/latest/download/Headroom-Setup.exe">Download for Windows</a><p>Free. Windows 10 and 11.</p></div>
+  <picture>
+    <source media="(max-width:600px)" srcset="site/app-phone.webp" width="525" height="610">
+    <img class="shot hero" src="site/app.webp" width="1917" height="1006" alt="The Clean up page: 2.4 GB free of 476 GB, with 11.1 GB selected to clear">
+  </picture>
+
+  <section class="first">
+    <div class="text"><h2>Clean up</h2><p>Headroom finds caches and leftovers, and tells you what happens if you clear them. You see the full list before anything goes.</p></div>
+    <img class="shot" src="site/confirm.webp" width="746" height="539" loading="lazy" alt="The confirm window lists everything that will be deleted, with Free and Cancel buttons">
+  </section>
+  <section class="flip">
+    <div class="text"><h2>Speed</h2><p>See what starts with Windows and how much memory it uses. Turn off what you don’t need, and turn it back on at any time.</p><p class="small">The suggestions are optional and use your own Claude key.</p></div>
+    <img class="shot" src="site/speed.webp" width="1456" height="1034" loading="lazy" alt="The Speed page with suggestions for example programs such as Docker Desktop and Steam">
+  </section>
+  <section>
+    <div class="text"><h2>Fix</h2><p>Pick what is wrong, such as crashes or no internet. Headroom starts the repair tool Windows already has for it.</p></div>
+    <img class="shot" src="site/fix.webp" width="1456" height="1120" loading="lazy" alt="The Fix page lists problems such as crashes, damaged files and no internet">
+  </section>
+  <section class="trust">
+    <h2>No account.<br>No ads.<br>No tracking.</h2>
+    <div class="text"><h3>Windows may show a warning</h3><p>Headroom is new and isn’t code-signed yet, so Windows may say it comes from an unknown publisher. If you downloaded it from this page, choose <b>More info</b>, then <b>Run anyway</b>.</p><p>The code is open, so anyone can check what it does.</p></div>
+  </section>
+  <div class="get again"><a class="button" href="https://github.com/Dean86/headroom/releases/latest/download/Headroom-Setup.exe">Download for Windows</a><p>Free. Windows 10 and 11.</p></div>
+</main>
+<footer class="wrap">
+  <p>Headroom is free and open source.</p>
+  <nav aria-label="Footer"><a href="https://github.com/Dean86/headroom/releases/latest/download/Headroom.exe">Portable version</a><a href="https://github.com/Dean86/headroom/blob/main/docs/guide.md">Guide</a><a href="https://github.com/Dean86/headroom">GitHub</a></nav>
+</footer>
+</body>
+</html>
