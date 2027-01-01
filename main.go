@@ -416,6 +416,8 @@ func (a *App) call(method, arg string) (any, error) {
 		}
 		return map[string]any{"items": a.items, "projects": arts, "fixtures": a.fixtures, "groups": a.groups, "last": a.last,
 			"seconds": a.scan.Seconds, "denied": a.scan.Denied, "scanned": a.scan.Root.Size}, nil
+	case "wake": // the page is waiting; see the end of ui/index.html
+		return nil, nil
 	case "drives":
 		return fixedDrives(), nil
 	case "scan":

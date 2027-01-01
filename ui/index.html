@@ -539,7 +539,7 @@ function confirmClean(){const p=picked(),l=linReady(),n=pickedSize(),m=sum(l),go
       if(l.length)await api('linuxClean',JSON.stringify(l.map(x=>x.id)));
       ran={win:false,lin:l.length>0};tab='clean';await getLin();if(p.length){await api('clean',JSON.stringify(p.map(x=>x.id)));ran.win=true;await poll(true)}else{done=true;goal=0;$('#view').scrollTop=0;await draw()}
     }catch(e){if(ran.lin&&!ran.win)done=true;say(e)}})}
-let polling=false;
+let polling=true; // until the first page is drawn
 async function poll(force){if(polling&&!force)return;polling=true;try{
   const was=st.phase;st=await api('status');if(st.phase==='ready'&&!res&&Date.now()-began<1000)st.phase='measuring'; // a tiny drive is read in a blink, which looks as if nothing happened
   if(NAV[st.open])await go(st.open);
@@ -556,5 +556,8 @@ async function poll(force){if(polling&&!force)return;polling=true;try{
 addEventListener('focus',()=>{if(tab==='speed')lookSpeed().catch(()=>{})}); // back from Windows Settings
 $('#fgo').onclick=confirmClean;$('#rescan').onclick=scan;$('#drive').onchange=scan;
 const dark=matchMedia('(prefers-color-scheme:dark)'),theme=()=>api('theme',dark.matches?'dark':'light');dark.onchange=theme;
-(async()=>{theme();const d=await api('drives');st=await api('status');await getLin();$('#drive').append(...d.map(x=>h('option',{value:x},x.replace('\\',''))));$('#drive').value=st.drive;$('#drive').hidden=d.length<2;await draw();setInterval(()=>poll(),400)})();
+// Windows drops the signal that an answer is ready while the window is being moved or its menu is open.
+// The answer itself is kept, and any new request brings it in, so never wait in silence.
+setInterval(()=>{polling?api('wake'):poll()},400);
+(async()=>{theme();const d=await api('drives');st=await api('status');await getLin();$('#drive').append(...d.map(x=>h('option',{value:x},x.replace('\\',''))));$('#drive').value=st.drive;$('#drive').hidden=d.length<2;await draw();polling=false})();
 </script></body></html>
