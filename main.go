@@ -98,6 +98,9 @@ func (a *App) busy() bool {
 	return a.phase == "scanning" || a.phase == "measuring" || a.phase == "cleaning"
 }
 
+// say names what is being worked on, for the page to show.
+func (a *App) say(s string) { a.mu.Lock(); a.working = s; a.mu.Unlock() }
+
 func (a *App) startScan(drive string) error {
 	ok := false
 	for _, d := range fixedDrives() {
@@ -130,10 +133,10 @@ func (a *App) startScan(drive string) error {
 		a.phase = "measuring"
 		a.fixtures, a.groups = describe(s)
 		a.mu.Unlock()
-		items := measure(s, nil)
+		items := measure(s, nil, a.say)
 		_ = keep(s.Drive, s.snapshot(s.owners())) // without it, only the comparison is missing
 		a.mu.Lock()
-		a.items, a.phase = items, "ready"
+		a.items, a.phase, a.working = items, "ready", ""
 		a.version++
 		a.mu.Unlock()
 	}(a.scan)
@@ -144,8 +147,8 @@ func itoa(i int) string { b, _ := json.Marshal(i); return string(b) }
 
 // measure sizes each rule. The scan already knows whole folders, so only
 // age-limited rules and ones just cleaned (fresh) are walked again.
-func measure(s *Scan, fresh map[string]bool) []Item {
-	rs := rules()
+func measure(s *Scan, fresh map[string]bool, say func(string)) []Item {
+	rs := rulesOn(s.Drive)
 	out := make([]Item, len(rs))
 	live := running()
 	var wg sync.WaitGroup
@@ -156,6 +159,9 @@ func measure(s *Scan, fresh map[string]bool) []Item {
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
+			if len(r.targets()) > 0 {
+				say(r.Name)
+			}
 			t, err := r.preview(s, fresh[r.ID])
 			out[i] = Item{ID: r.ID, Name: r.Name, Tier: r.Tier, What: r.What, After: r.After, Size: t.Bytes, Files: t.Files, Paths: r.targets(), Blockers: blockers(r, live)}
 			if err != nil {
@@ -164,7 +170,7 @@ func measure(s *Scan, fresh map[string]bool) []Item {
 		}(i, r)
 	}
 	wg.Wait()
-	if size, n := recycleBin(); n > 0 {
+	if size, n := recycleBin(s.Drive); n > 0 {
 		out = append(out, Item{ID: "bin", Name: "Recycle Bin", Tier: "choice", What: "Files you deleted earlier.", After: "They can no longer be restored.", Size: size, Files: n, Paths: []string{}})
 	}
 	kept := []Item{}
@@ -252,12 +258,11 @@ func (a *App) startClean(ids []string) error {
 			run.Removed += t.Bytes
 			run.Outcomes = append(run.Outcomes, o)
 		}
-		say := func(s string) { a.mu.Lock(); a.working = s; a.mu.Unlock() }
-		for _, r := range rules() {
+		for _, r := range rulesOn(drive) {
 			if !want[r.ID] {
 				continue
 			}
-			say(r.Name)
+			a.say(r.Name)
 			if b := blockers(r, running()); len(b) > 0 {
 				note(r.Name, Tally{}, errors.New("Still open: "+strings.Join(b, ", ")+". Close it and try again"))
 				continue
@@ -266,16 +271,16 @@ func (a *App) startClean(ids []string) error {
 			note(r.Name, t, err)
 		}
 		if want["bin"] {
-			say("Recycle Bin")
-			size, _ := recycleBin()
-			err := emptyBin()
+			a.say("Recycle Bin")
+			size, _ := recycleBin(drive)
+			err := emptyBin(drive)
 			if err != nil {
 				size = 0
 			}
 			note("Recycle Bin", Tally{Bytes: size}, err)
 		}
 		for _, x := range arts {
-			say(x.Path)
+			a.say(x.Path)
 			t, err := x.remove(tick)
 			note(x.Path, t, err)
 		}
@@ -284,8 +289,8 @@ func (a *App) startClean(ids []string) error {
 			run.Freed = 0
 		}
 		record(run)
-		say("")
-		items := measure(a.scan, want)
+		a.say("")
+		items := measure(a.scan, want, func(string) {})
 		a.mu.Lock()
 		left := a.scan.Artifacts[:0:0]
 		for _, x := range a.scan.Artifacts {
@@ -391,7 +396,7 @@ func (a *App) call(method, arg string) (any, error) {
 		a.mu.Lock()
 		defer a.mu.Unlock()
 		free, total := diskSpace(a.drive)
-		out := map[string]any{"phase": a.phase, "drive": a.drive, "free": free, "total": total, "version": a.version, "working": a.working, "done": a.done.Load(), "goal": a.goal, "open": takeOpen()}
+		out := map[string]any{"phase": a.phase, "drive": a.drive, "system": systemDrive(), "free": free, "total": total, "version": a.version, "working": a.working, "done": a.done.Load(), "goal": a.goal, "open": takeOpen()}
 		if a.scan != nil {
 			out["files"], out["bytes"], out["projects"] = a.scan.files.Load(), a.scan.bytes.Load(), a.scan.projects.Load()
 			a.scan.mu.Lock()

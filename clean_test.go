@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -239,5 +240,44 @@ func TestCleanableByFolder(t *testing.T) {
 	}
 	if got := a.cleanable(filepath.Join(d, "ap"), 5)["safe"]; got != 0 {
 		t.Fatal("similar name", got)
+	}
+}
+
+// Someone with two drives who scans D: must not be offered, or lose, what is on C:.
+func TestRulesStayOnTheScannedDrive(t *testing.T) {
+	d := tmp(t)
+	one, two := filepath.Join(d, "one"), filepath.Join(d, "two")
+	put(t, filepath.Join(one, "cache", "x"), 500)
+	put(t, filepath.Join(two, "cache", "x"), 300)
+	r := Rule{Globs: []string{filepath.Join(d, "*", "cache")}, Drive: two + `\`}
+	s := NewScan(two + `\`)
+	s.Run()
+	if seen, err := r.preview(s, false); err != nil || seen.Bytes != 300 {
+		t.Fatalf("preview %+v, %v", seen, err)
+	}
+	if got, err := r.run(false, nil); err != nil || got.Bytes != 300 {
+		t.Fatalf("real %+v, %v", got, err)
+	}
+	if _, err := os.Stat(filepath.Join(one, "cache", "x")); err != nil {
+		t.Fatal("the other drive was cleaned too")
+	}
+}
+
+func TestEveryRuleIsLimitedToItsDrive(t *testing.T) {
+	for _, d := range append(fixedDrives(), `Q:\`) {
+		for _, r := range rulesOn(d) {
+			for _, p := range r.targets() {
+				if !strings.EqualFold(filepath.VolumeName(p)+`\`, d) {
+					t.Errorf("%s offers %s for drive %s", r.ID, p, d)
+				}
+			}
+		}
+	}
+	found := false
+	for _, d := range fixedDrives() {
+		found = found || d == systemDrive()
+	}
+	if !found {
+		t.Error("the Windows drive is missing from the list")
 	}
 }

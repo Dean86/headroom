@@ -195,7 +195,11 @@ func (a *App) entries() (string, []entry, error) {
 		out = append(out, entry{Step{Path: f.Path, Name: anonymous(f.Path), Size: f.Size}, "Only to look at.", false})
 	}
 	free, total := diskSpace(a.drive)
-	return fmt.Sprintf("Windows drive, %s free of %s.", gb(free), gb(total)), out, nil
+	which := "Windows drive"
+	if a.drive != systemDrive() {
+		which = "Extra drive, not the one Windows is on"
+	}
+	return fmt.Sprintf("%s, %s free of %s.", which, gb(free), gb(total)), out, nil
 }
 
 // standouts finds large folders that nothing else in the list explains. It goes

@@ -95,6 +95,7 @@ const EXE={'chrome.exe':'Chrome','msedge.exe':'Edge','code.exe':'VS Code','curso
 const closeFirst=i=>`Close ${i.blockers.map(b=>EXE[b.toLowerCase()]||b).join(' and ')} and scan again`;
 
 
+const here=()=>st.drive.replace('\\','');
 const off=i=>!!(i.blockers?.length||i.note&&!i.size);
 const all=()=>res?[...res.items,...res.projects]:[],picked=()=>all().filter(x=>picks.has(x.id)),pickedSize=()=>sum(picked());
 const oldProjects=()=>res.projects.filter(x=>days(x.lastWork)>=60);
@@ -173,11 +174,11 @@ function refresh(){
   if(!st.total)return;
   const s=res?pickedSize():0,c=st.phase==='cleaning',d=st.drive.replace('\\','');
   const g=tab==='grew'&&!busy()&&res?grow:null;$('#top').hidden=tab!=='clean'&&!g;$('#headline').textContent=st.phase==='scanning'?'Reading your disk':st.phase==='measuring'?'Sorting what can go':`${size(st.free)} free of ${size(st.total)}`;
-  $('#sub').textContent=st.phase==='scanning'?`${size(st.bytes||0)} of ${size(st.total-st.free)} read on ${d}`:res&&s&&!busy()&&!done?`${size(st.free+s)} free after clearing what is selected`:`Drive ${d}`;
+  $('#sub').textContent=st.phase==='scanning'?`${size(st.bytes||0)} of ${size(st.total-st.free)} read on ${d}`:res&&s&&!busy()&&!done?`${size(st.free+s)} free after clearing what is selected`:`Drive ${d}`+(res&&!busy()?`, ${count(st.files||0)} files read at ${new Date(readAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`:'');
   if(g){const[a,b]=story(g);$('#headline').textContent=a;$('#sub').textContent=b}
   $('#rescan').hidden=!res||busy();$('#drive').disabled=busy();drawScale();
   const safe=res&&s&&picked().every(x=>x.tier==='safe'),b=$('#go');
-  if(b){$('#sel').textContent=s?size(s):'0 GB';$('#lead').textContent=safe?'can be freed safely':s?'selected to clear':'Switch on what you want to clear';b.disabled=!s;b.textContent=s?'Free '+size(s).replace(' ','\u00a0'):'Nothing selected';const p=picked().filter(x=>x.project).length;$('#inc').textContent=p?`Includes ${p} project folder${p>1?'s':''}`:'You confirm before anything is deleted.';
+  if(b){$('#sel').textContent=s?size(s):'0 GB';$('#lead').textContent=safe?'can be freed safely':s?'selected to clear':all().some(x=>!off(x))?'Switch on what you want to clear':'Nothing to clear on '+here();b.disabled=!s;b.textContent=s?'Free '+size(s).replace(' ','\u00a0'):'Nothing selected';const p=picked().filter(x=>x.project).length;$('#inc').textContent=p?`Includes ${p} project folder${p>1?'s':''}`:'You confirm before anything is deleted.';
     const l=sum(linReady()),w=$('#alsolin');w.hidden=!l;w.textContent=s?`+ ${size(l)} inside Linux, after shrinking`:'Windows gets it after shrinking';if(l&&!s){$('#sel').textContent=size(l);$('#lead').textContent='selected inside Linux';b.disabled=false;b.textContent='Clear '+size(l).replace(' ','\u00a0')}}
   if($('#reach')){const f=st.free+s,ok=f>=goal*GB;$('#reach').textContent=ok?`With what is switched on, you get to ${size(f)} free.`:`With what is switched on, you get to ${size(f)} free. That is ${size(goal*GB-f)} short.`;$('#reach').className=ok?'soft':'warn'}
   const pj=res?picked().filter(x=>x.project):[],ps=sum(pj);$('#foot').hidden=!(tab==='projects'&&ps&&!busy());$('#fsize').textContent=`${size(ps)} in ${pj.length} project folder${pj.length===1?'':'s'}`;$('#fmore').textContent=s-ps>2**20?`and ${size(s-ps)} from Clean up`:'';$('#fgo').textContent='Free '+size(s);
@@ -187,13 +188,14 @@ function refresh(){
 function live(){
   if(!$('#live'))return;
   if(st.phase==='cleaning'){$('#big').textContent=size(st.done);$('#biglab').textContent=`of ${size(st.goal)} removed`;$('#now').textContent=st.working?'Clearing '+st.working:'Measuring the result';return}
-  const m=st.phase==='measuring';$('#big').textContent=count(st.files||0);$('#stop').disabled=m;$('#s1').className='step '+(m?'past':'now');$('#s2').className='step'+(m?' now':'');
+  const m=st.phase==='measuring';$('#doing').textContent=m?'Checking '+(st.working||'what was found'):'Reading folders on '+here();$('#big').textContent=count(st.files||0);$('#stop').disabled=m;$('#s1').className='step '+(m?'past':'now');$('#s2').className='step'+(m?' now':'');
   $('#f1').textContent=st.largest?.size?`${base(st.largest.path)}, ${size(st.largest.size)}`:'None over 100 MB yet';$('#f2').textContent=count(st.projects||0);
 }
 function vBusy(){
   const c=st.phase==='cleaning';
   return h('div',{class:'live',id:'live'},h('div',{},h('div',{class:'huge',id:'big'}),h('p',{class:'soft',id:'biglab'},'files checked')),
    c?h('p',{class:'wait',id:'work'},h('span',{id:'now'})):h('div',{class:'steps'},h('div',{class:'step',id:'s1'},'Reading'),h('div',{class:'step',id:'s2'},'Sorting'),h('div',{class:'step'},'Ready')),
+   !c&&h('p',{class:'wait',role:'status',id:'work'},h('span',{id:'doing'})),
    !c&&h('div',{class:'acts'},h('button',{id:'stop',onclick:()=>{api('stop');if(lin.phase==='looking')api('linuxStop')}},'Stop'),h('span',{class:'soft'},'Nothing is deleted while scanning.')),
    !c&&h('div',{class:'facts'},h('div',{},h('p',{class:'soft'},'Largest file so far'),h('b',{id:'f1',style:'overflow-wrap:anywhere'})),h('div',{},h('p',{class:'soft'},'Code project folders found'),h('b',{class:'num',id:'f2'}))));
 }
@@ -239,16 +241,26 @@ function advice(scope,can,id){
       s.id?h('span',{style:'justify-self:end'},box([id(s.id)],s.name,s.verdict==='keep')):h('button',{class:'link soft',style:'justify-self:end',onclick:()=>scope==='linux'?linReveal(s.path):reveal(s.path)},'Show'))),
     h('div',{class:'acts',style:'margin-top:10px'},good.length?h('button',{onclick:()=>toggle(good.map(s=>id(s.id)),true)},`Switch on the ${good.length} good to clear`):null,h('button',{class:'link soft',onclick:ask},'Ask again')),h('small',{class:'soft',style:'margin-top:10px'},'AI advice, based on names and sizes. Nothing is switched on or deleted until you do it.'));
 }
-function vClean(){
+// A drive without program caches shows what is on it instead of an empty page.
+async function fills(){
+  const d=await api('explore',st.drive),k=d.kids.filter(x=>x.size>2**20),top=k.slice(0,6),rest=sum(k.slice(6))+d.own;
+  const open=p=>async()=>{where=p;sel=null;await go('explore')};
+  return h('section',{class:'group'},h('div',{class:'gh'},h('h2',{},'What fills '+here()),h('span',{class:'num soft'},size(res.scanned))),
+    h('p',{class:'soft',style:'margin:0 2px 9px'},top.length?`These are your own files, so Headroom doesn’t suggest clearing them. Programs keep their caches on ${st.system.replace('\\','')}.`:'There is next to nothing on this drive.'),
+    top.map(x=>nextRow('folder',x.name,size(x.size),h('button',{onclick:open(st.drive+x.name)},'Look inside'))),
+    rest>2**20?nextRow('stack','Everything else',size(rest),h('button',{onclick:open('')},'Open Explore')):null);
+}
+async function vClean(){
   const its=t=>res.items.filter(i=>t.includes(i.tier)).sort((a,b)=>b.size-a.size),out=[];
   const one=i=>row({id:i.id,name:i.name,sub:i.blockers?.length?closeFirst(i):i.note||(i.tier==='safe'?LOOK[i.id]?.[1]||i.what:FATE[i.tier]),ic:LOOK[i.id]?.[0]||'box',ids:[i.id],dis:off(i),warn:off(i)||i.note,size:i.size,more:()=>[i.blockers?.length?h('p',{class:'warn'},closeFirst(i)+' to include this.'):null,fact('What it is',i.what),fact('If you clear it',i.after),i.paths.length?fact('Where it is',...paths(i.paths)):null].filter(Boolean)});
   for(const[title,t]of[['Safe to clear',['safe']],['Your choice',['rebuild','choice']]]){
     let x=its(t);if(!x.length)continue;const total=sum(x),small=x.filter(i=>i.size<300*2**20&&!off(i)&&i.tier!=='choice'),g=small.length>2;if(g)x=x.filter(i=>!small.includes(i));
     out.push(h('section',{class:'group'},h('div',{class:'gh'},h('h2',{},title),h('span',{class:'num soft'},size(total))),x.map(one),g?row({id:'small-'+t[0],name:small.length+' smaller items',sub:small.map(i=>i.name.replace(/ cache$/,'')).join(', '),ic:'stack',ids:small.map(i=>i.id),size:sum(small),more:()=>small.map(i=>h('div',{class:'sub'},h('div',{},h('b',{},i.name),h('small',{class:'soft'},i.after)),h('span',{class:'num'},size(i.size)),box([i.id],i.name)))}):null));
   }
+  const bare=st.drive!==st.system&&!res.items.some(i=>i.id!=='bin')?await fills():null;
   out.push(linGroup());
   if(res.fixtures.length)out.push(h('section',{class:'group'},h('div',{class:'gh'},h('h2',{},'Large, but not cleaned from here')),res.fixtures.map(f=>{const[n,d,...x]=FIX[f.id](f);return row({id:'fx-'+f.id,name:n,sub:LOOK[f.id][1],ic:LOOK[f.id][0],size:f.size,more:()=>[h('p',{},d),...FIX[f.id](f).slice(2),fact('Where it is',...paths([f.path]))]})})));
-  return[h('div',{class:'clean'},h('div',{class:'dial'},h('div',{class:'huge',id:'sel'}),h('p',{class:'soft',id:'lead'}),h('p',{class:'num',id:'alsolin',style:'font-weight:500;margin-top:6px',hidden:''}),h('button',{class:'knob',id:'go',onclick:confirmClean}),h('small',{class:'soft',id:'inc'}),goalForm()),h('div',{},goal?vPlan():null,advice('windows',new Set(all().filter(x=>!off(x)).map(x=>x.id)),x=>x),out))];
+  return[h('div',{class:'clean'},h('div',{class:'dial'},h('div',{class:'huge',id:'sel'}),h('p',{class:'soft',id:'lead'}),h('p',{class:'num',id:'alsolin',style:'font-weight:500;margin-top:6px',hidden:''}),h('button',{class:'knob',id:'go',onclick:confirmClean}),h('small',{class:'soft',id:'inc'}),goalForm()),h('div',{},goal?vPlan():null,bare,advice('windows',new Set(all().filter(x=>!off(x)).map(x=>x.id)),x=>x),out))];
 }
 // The least painful way to a goal: things that come back by themselves first,
 // then downloads, then packages of old projects. Never anything gone for good.
@@ -324,10 +336,11 @@ function shrinkCard(){
 }
 const linItems=L=>L.items.filter(i=>LINUX[i.id]&&(i.size>5*2**20||i.held)),linRow=i=>{const[n,t,ic,w,a]=LINUX[i.id],all=!i.size&&i.held>0;return row({id:ids2(i),name:n,sub:all?'In use by a running program':i.held?`${FATE[t]}. ${i.held} in use will stay`:FATE[t],warn:i.held>0,ic,ids:[ids2(i)],dis:all,size:i.size,more:()=>[all?h('p',{class:'warn'},'Close the programs that use it and scan again. Claude Code tools often run from here.'):null,fact('What it is',w),fact('If you clear it',a),fact('Where it is',h('button',{class:'link soft',onclick:()=>linReveal(i.path)},tilde(i.path)))].filter(Boolean)})};
 // Linux on the Clean up page. Only a look at least as new as the scan counts.
-const linNew=()=>lin?.look&&lin.look.at>=scanAt&&!lin.phase?lin.look:null,linReady=()=>linNew()?linPicked():[],linName1=()=>disks().find(d=>d.name===lin.prefs.name)?.name||disks()[0]?.name;
+// A Linux whose disk file is on another drive than the scanned one is left out.
+const linHere=()=>disks().filter(d=>d.file.toLowerCase().startsWith(st.drive.toLowerCase())),linNew=()=>lin?.look&&lin.look.at>=scanAt&&!lin.phase&&linHere().some(d=>d.name===lin.look.name)?lin.look:null,linReady=()=>linNew()?linPicked():[],linName1=()=>linHere().find(d=>d.name===lin.prefs.name)?.name||linHere()[0]?.name;
 const back1=d=>Math.max(0,d.size-(lin.look?.used||d.size)-d.slack),linProj=p=>p.path.split('/').at(-2)||'Home folder';
 function alsoLinux(){
-  const D=disks();if(!D.length)return null;
+  const D=linHere();if(!D.length)return null;
   if(lin.phase&&lin.phase!=='looking')return h('div',{class:'card also'},h('div',{},h('b',{},linDoing()),h('small',{class:'soft'},'You can scan Windows meanwhile')),h('button',{onclick:()=>go('linux')},'Open'));
   const set=async p=>{lin.prefs={...lin.prefs,...p};try{await api('linuxSet',JSON.stringify(lin.prefs))}catch(e){say(e)}};
   return h('div',{class:'card also'},h('div',{},h('label',{for:'also'},'Also look inside Linux'+(D.length>1?'':` (${D[0].name})`)),h('small',{class:'soft'},'Starts Linux if needed. Can take a minute longer.'),D.length>1?h('select',{'aria-label':'Linux to look inside',onchange:e=>set({name:e.target.value})},D.map(d=>h('option',{selected:d.name===linName1()?'':null},d.name))):null),
@@ -336,7 +349,7 @@ function alsoLinux(){
 const linDoing=()=>lin.phase==='looking'?`Looking inside ${lin.name}…`:lin.phase==='cleaning'?`Clearing space in ${lin.name}…`:`Shrinking the ${lin.name} disk file…`;
 const nextRow=(ic,n,d,b)=>h('div',{class:'row'},h('div',{class:'line next'},icon(ic),h('div',{},h('b',{},n),h('small',{class:'num'},d)),b));
 function linGroup(){
-  const D=disks();if(!D.length)return null;
+  const D=linHere();if(!D.length)return null;
   const L=linNew(),wrap=(n,...k)=>h('section',{class:'group',id:'inlinux'},h('div',{class:'gh',style:'align-items:center;margin-bottom:0'},h('h2',{},'Inside Linux'+(L&&D.length>1?` (${L.name})`:'')),h('div',{class:'acts'},h('button',{class:'link',onclick:()=>go('linux')},'See everything in Linux'),n?h('span',{class:'num soft'},size(n)):null)),h('p',{class:'soft',style:'margin:0 2px 9px'},'Windows gets this space only after you shrink the Linux disk.'),k);
   if(lin.phase)return wrap(0,nextRow('disk',linDoing(),lin.phase==='looking'?'You can already clear what was found in Windows':'You can follow it on the Linux page',lin.phase==='looking'?h('button',{onclick:()=>api('linuxStop')},'Stop'):h('button',{onclick:()=>go('linux')},'Open')));
   const look=t=>h('button',{onclick:()=>linCall('linuxLook',linName1())},t);
@@ -508,7 +521,7 @@ async function draw(){
     else if(busy())v=t==='clean'?[vBusy()]:[h('div',{class:'start'},h('h1',{},'Still working'),h('p',{class:'soft'},'This page fills in when the scan or cleanup finishes.'))];
     else if(!res)v=[vStart()];
     else if(done&&t==='clean')v=[vDone()];
-    else v=t==='clean'?vClean():t==='grew'?await vGrew():t==='projects'?vProjects():await vExplore();
+    else v=t==='clean'?await vClean():t==='grew'?await vGrew():t==='projects'?vProjects():await vExplore();
   }catch(e){v=[h('p',{class:'bad'},String(e.message||e))]}
   if(!busy())try{const f=(await api('watch')).finding;if(f&&f.page===t)v=[vAlert(f),...v.flat(9)]}catch{}
   if(me!==turn)return;
@@ -516,7 +529,8 @@ async function draw(){
   m.replaceChildren(...v.flat(9).filter(Boolean));if((t==='system'||t==='fix')&&m.dataset.tab===t)m.querySelectorAll('.card>details').forEach((d,i)=>d.open=!!opened[i]);if(m.dataset.tab===t)m.querySelectorAll('details[data-k]').forEach(d=>d.open=keys.has(d.dataset.k));m.dataset.tab=t;m.scrollTop=y;refresh();vPanel();
 }
 function go(t){told='';if(t!=='clean')done=false;tab=t;$('#view').scrollTop=0;if(t==='speed')lookSpeed().catch(()=>{});return draw()}
-async function scan(){try{await api('scan',$('#drive').value||st.drive);scanAt=Math.floor(Date.now()/1000);ran={};lx.clear();res=null;where='';sel=null;grow=null;since='';shown=-1;done=false;picks.clear();tab='clean';await lookToo();await poll(true)}catch(e){say(e)}}
+let began=0,readAt=0;
+async function scan(){try{const d=$('#drive').value||st.drive;await api('scan',d);st.drive=d;began=Date.now();scanAt=Math.floor(began/1000);ran={};lx.clear();res=null;where='';sel=null;grow=null;since='';shown=-1;done=false;picks.clear();tab='clean';await lookToo();await poll(true)}catch(e){say(e)}}
 // The main scan also looks inside Linux, unless that is switched off. Windows results never wait for it.
 async function lookToo(){await getLin();const n=linName1();if(!n||lin.prefs.skip||lin.phase)return;try{await api('linuxLook',n)}catch{}await getLin()}
 function confirmClean(){const p=picked(),l=linReady(),n=pickedSize(),m=sum(l),gone=[...p.filter(x=>x.tier==='choice').map(x=>x.name),...l.filter(x=>LINUX[x.id]?.[1]==='choice').map(x=>LINUX[x.id][0]+' in Linux')],li=(x,t)=>h('li',{},t+', '+size(x.size));if(!p.length&&!l.length)return;
@@ -527,9 +541,10 @@ function confirmClean(){const p=picked(),l=linReady(),n=pickedSize(),m=sum(l),go
     }catch(e){if(ran.lin&&!ran.win)done=true;say(e)}})}
 let polling=false;
 async function poll(force){if(polling&&!force)return;polling=true;try{
-  const was=st.phase;st=await api('status');if(NAV[st.open])await go(st.open);
+  const was=st.phase;st=await api('status');if(st.phase==='ready'&&!res&&Date.now()-began<1000)st.phase='measuring'; // a tiny drive is read in a blink, which looks as if nothing happened
+  if(NAV[st.open])await go(st.open);
   if(ai.job?.state==='working'){ai=await api('ai');if(ai.job?.state!=='working'){if(ai.job?.kind==='key'){if(tab==='system')await draw()}else if(ai.job?.kind==='advice'){if(tab===(['linux','speed'].includes(ai.job.path)?ai.job.path:'clean'))await draw()}else vPanel()}}
-  if(st.phase==='ready'&&st.version!==shown){const first=!res;res=await api('result');shown=st.version;
+  if(st.phase==='ready'&&st.version!==shown){const first=!res;res=await api('result');shown=st.version;if(first)readAt=Date.now();
     if(first)goal?aim():defaults();else{picks=new Set([...picks].filter(i=>{const x=all().find(x=>x.id===i);return x&&!res.last?.outcomes.some(o=>!o.error&&o.name===(x.name||x.path))}));if(res.last){done=true;tab='clean';goal=0}}
     $('#view').scrollTop=0;await draw()}
   else if(st.phase==='idle'&&was!=='idle'){res=null;await draw()}

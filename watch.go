@@ -248,7 +248,7 @@ func daily() ([]Finding, error) {
 	if a.scan.Root.Size == 0 {
 		return nil, errors.New("nothing could be read")
 	}
-	a.items = measure(a.scan, nil)
+	a.items = measure(a.scan, nil, func(string) {})
 	out := a.notable()
 	err := keep(d, a.scan.snapshot(a.scan.owners()))
 	a = nil

@@ -20,6 +20,10 @@ It looks for:
 
 If an item says to close a program, close it and scan again.
 
+### More than one drive
+
+With two or more drives, a list next to **Scan again** lets you choose which one to scan. Everything on the page is then about that drive only. Programs keep most caches on the Windows drive, so there is often little to clear on the others. **Explore** shows what fills them. External hard drives are listed if they were connected before you opened Headroom. Ordinary USB sticks aren't.
+
 ### Linux in the same scan
 
 If you use WSL, the start page has a switch, **Also look inside Linux**. It is on at first, and Headroom remembers your choice. Windows results don't wait for Linux: those fill in when they are ready.
@@ -186,6 +190,7 @@ To update, close Headroom and run the new setup. To remove it, use **Installed a
 
 ## Limits
 
+- Notifications, **Speed** and the disk check under **Fix** only cover the drive Windows is on.
 - Some system folders can't be read without administrator rights, so they are left out of the totals.
 - **What grew** matches folders to apps by location, so a few entries may show a folder's name instead.
 - Linux caches are looked for in their standard places only. System files owned by root, such as apt's, are not cleaned.

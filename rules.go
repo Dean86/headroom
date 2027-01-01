@@ -27,6 +27,18 @@ type Rule struct {
 	// Whole removes the matched folders themselves instead of emptying them.
 	Whole bool
 	Pick  func([]string) []string
+	// Drive limits the rule to folders on one drive.
+	Drive string
+}
+
+// rulesOn is what can be cleaned on one drive. Caches can be moved to another
+// drive, so each rule looks where its folders really are.
+func rulesOn(drive string) []Rule {
+	rs := rules()
+	for i := range rs {
+		rs[i].Drive = drive
+	}
+	return rs
 }
 
 func home() string  { h, _ := os.UserHomeDir(); return filepath.Clean(h) }
@@ -144,6 +156,15 @@ func (r Rule) targets() []string {
 	}
 	if r.Pick != nil {
 		out = r.Pick(out)
+	}
+	if r.Drive != "" {
+		here := out[:0:0]
+		for _, p := range out {
+			if strings.HasPrefix(strings.ToLower(p), strings.ToLower(r.Drive)) {
+				here = append(here, p)
+			}
+		}
+		out = here
 	}
 	return out
 }

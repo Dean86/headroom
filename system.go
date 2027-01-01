@@ -61,7 +61,8 @@ func fixedDrives() []string {
 		if mask&(1<<i) != 0 {
 			d := string(rune('A'+i)) + `:\`
 			p, _ := syscall.UTF16PtrFromString(d)
-			if windows.GetDriveType(p) == windows.DRIVE_FIXED {
+			// A locked or unformatted drive has no size and can't be read.
+			if _, total := diskSpace(d); windows.GetDriveType(p) == windows.DRIVE_FIXED && total > 0 {
 				out = append(out, d)
 			}
 		}
@@ -99,16 +100,16 @@ type binInfo struct {
 	size, items int64
 }
 
-func recycleBin() (int64, int64) {
+func recycleBin(drive string) (int64, int64) {
 	b := binInfo{}
 	b.cb = uint32(unsafe.Sizeof(b))
-	p, _ := syscall.UTF16PtrFromString(systemDrive())
+	p, _ := syscall.UTF16PtrFromString(drive)
 	procQueryBin.Call(uintptr(unsafe.Pointer(p)), uintptr(unsafe.Pointer(&b)))
 	return b.size, b.items
 }
 
-func emptyBin() error {
-	p, _ := syscall.UTF16PtrFromString(systemDrive())
+func emptyBin(drive string) error {
+	p, _ := syscall.UTF16PtrFromString(drive)
 	r, _, _ := procEmptyBin.Call(0, uintptr(unsafe.Pointer(p)), 7) // no prompt, progress or sound
 	if int32(r) < 0 {
 		return errors.New("Windows could not empty the Recycle Bin")
