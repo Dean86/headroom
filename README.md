@@ -4,6 +4,8 @@
 
 Headroom is a free, open-source disk cleanup app for Windows 10 and 11. It finds caches and leftovers, tells you what happens if you clear them, and shows which apps are growing. It also cleans and shrinks WSL 2 Linux disks.
 
+**[Website and download](https://dean86.github.io/headroom/)**
+
 - No account, ads or tracking
 - Nothing is deleted until you confirm
 - Works offline. AI advice is optional and uses your own key
@@ -19,7 +21,7 @@ Download one of these from [Releases](https://github.com/Dean86/headroom/release
 | `Headroom-Setup.exe` | You want a Start menu entry and a normal uninstall. No administrator rights needed. |
 | `Headroom.exe` | You want one portable file to run from anywhere. |
 
-If there is no release yet, you can [build it yourself](docs/development.md).
+You can also [build it yourself](docs/development.md).
 
 It needs 64-bit Windows 10 or 11 with the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which Windows 11 includes.
 

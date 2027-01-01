@@ -14,6 +14,10 @@ This works from WSL, Linux or Git Bash. It makes `Headroom.exe`, and also `Headr
 
 The version number is in `winres/winres.json`.
 
+## Release
+
+Set the version in `winres/winres.json`, write `docs/releases/<version>.md`, and push a tag such as `v1.4.0`. GitHub runs the tests, builds both files and publishes them.
+
 ## Test
 
     go test ./...      # on Windows
